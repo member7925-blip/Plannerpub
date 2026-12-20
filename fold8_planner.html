@@ -557,7 +557,7 @@
         z-index: 25;
         padding: 8px 12px !important;
       }
-      #page0View, #page1View, #page2View, #page3View, #page4View, #page5View {
+      #page0View, #page1View, #page2View, #page3View, #page4View, #page5View, #page6View {
         height: auto !important;
         min-height: 0 !important;
         overflow: visible !important;
@@ -758,6 +758,7 @@
     .page-tab-btn[data-tab-group="plan"] { --tab-accent: #4e6b82; }
     .page-tab-btn[data-tab-group="ledger"] { --tab-accent: #c38a3b; }
     .page-tab-btn[data-tab-group="contacts"] { --tab-accent: #7d5b73; }
+    .page-tab-btn[data-tab-group="stats"] { --tab-accent: #3b6978; }
 
     .mobile-nav-btn {
       border-top: 3px solid var(--tab-accent, transparent);
@@ -768,6 +769,7 @@
     .mobile-nav-btn[data-mobile-page="3"] { --tab-accent: #4e6b82; }
     .mobile-nav-btn[data-mobile-page="4"] { --tab-accent: #c38a3b; }
     .mobile-nav-btn[data-mobile-page="5"] { --tab-accent: #7d5b73; }
+    .mobile-nav-btn[data-mobile-page="6"] { --tab-accent: #3b6978; }
 
     .page-tab-btn.active {
       background: #2d251e;
@@ -951,7 +953,7 @@
     }
 
     html.ui-stacked #page0View, html.ui-stacked #page1View, html.ui-stacked #page2View,
-    html.ui-stacked #page3View, html.ui-stacked #page4View, html.ui-stacked #page5View {
+    html.ui-stacked #page3View, html.ui-stacked #page4View, html.ui-stacked #page5View, html.ui-stacked #page6View {
       overflow-y: auto !important;
       overflow-x: hidden !important;
     }
@@ -1171,10 +1173,7 @@
     <button id="btnPage0" class="page-tab-btn" data-tab-group="cal" type="button" title="캘린더">
       캘린더
     </button>
-    <button id="btnPage1" class="page-tab-btn active" data-tab-group="week" type="button" title="할일">
-      할일
-    </button>
-    <button id="btnPage2" class="page-tab-btn" data-tab-group="week" type="button" title="시간표">
+    <button id="btnPage1" class="page-tab-btn active" data-tab-group="week" type="button" title="주간 할일 · 시간표">
       시간표
     </button>
     <button id="btnPage3" class="page-tab-btn" data-tab-group="plan" type="button" title="일정관리">
@@ -1186,16 +1185,19 @@
     <button id="btnPage5" class="page-tab-btn" data-tab-group="contacts" type="button" title="주소록">
       주소록
     </button>
+    <button id="btnPage6" class="page-tab-btn" data-tab-group="stats" type="button" title="통계">
+      통계
+    </button>
   </nav>
 
   <!-- 접힌 커버 화면(<600px) 전용 하단 6탭 내비게이션 -->
   <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="모바일 페이지 전환">
     <button type="button" class="mobile-nav-btn" data-mobile-page="0"><span class="mnav-ico">📅</span><span>캘린더</span></button>
-    <button type="button" class="mobile-nav-btn active" data-mobile-page="1"><span class="mnav-ico">✅</span><span>할일</span></button>
-    <button type="button" class="mobile-nav-btn" data-mobile-page="2"><span class="mnav-ico">🕒</span><span>시간표</span></button>
+    <button type="button" class="mobile-nav-btn active" data-mobile-page="1"><span class="mnav-ico">🕒</span><span>시간표</span></button>
     <button type="button" class="mobile-nav-btn" data-mobile-page="3"><span class="mnav-ico">📋</span><span>일정</span></button>
     <button type="button" class="mobile-nav-btn" data-mobile-page="4"><span class="mnav-ico">💳</span><span>가계부</span></button>
     <button type="button" class="mobile-nav-btn" data-mobile-page="5"><span class="mnav-ico">👤</span><span>주소록</span></button>
+    <button type="button" class="mobile-nav-btn" data-mobile-page="6"><span class="mnav-ico">📊</span><span>통계</span></button>
   </nav>
 
   <!-- 어디서나 2탭 빠른 입력 플로팅 버튼 (+) -->
@@ -1552,8 +1554,15 @@
       </section>
 
       <!-- ==================== 1페이지: 1/3 주간 할 일 + 2/3 주간 일정 ==================== -->
-      <section id="page1View" class="flex-1 min-h-0 flex">
-        <div id="p1SplitContainer" class="page1-grid">
+      <section id="page1View" class="flex-1 min-h-0 flex flex-col">
+        <div class="px-3.5 py-1.5 border-b border-[#e2d7c0] bg-[#f3ead6]/95 flex items-center justify-between gap-2 shrink-0">
+          <div class="inline-flex rounded-lg bg-[#eae0ca] p-0.5 border border-[#d6c8ad] text-[11px]">
+            <button type="button" data-week-sub="1" class="week-sub-btn px-2.5 py-1 rounded-md bg-[#5c765c] text-[#fffaf2] font-bold transition">✅ 주간 할일 · 요일 배치</button>
+            <button type="button" data-week-sub="2" class="week-sub-btn px-2.5 py-1 rounded-md text-[#5c4f42] hover:bg-[#e1d4b8] font-semibold transition">🕒 주간 시간표</button>
+          </div>
+          <span class="hidden sm:inline text-[10.5px] text-[#7a6b5c]">할 일을 요일에 배치한 뒤 시간표에서 시간을 확정하세요</span>
+        </div>
+        <div id="p1SplitContainer" class="page1-grid flex-1 min-h-0">
           <!-- 왼쪽 1/3: 한 주간 할 일 (1주~5주) -->
           <aside id="p1LeftPane" style="flex-basis: 33.33%; min-width: 180px;" class="fold-crease flex flex-col min-h-0 shrink-0 bg-[#faf5e9] paper-lined">
             <!-- 주차 선택 탭 (1주 2주 3주 4주 5주) -->
@@ -1716,6 +1725,13 @@
 
       <!-- ==================== 2페이지: 타임테이블 (일정 확정 & 5분 단위 시작/종료 설정) ==================== -->
       <section id="page2View" class="hidden flex-1 min-h-0 flex flex-col">
+        <div class="px-3.5 py-1.5 border-b border-[#e2d7c0] bg-[#f3ead6]/95 flex items-center justify-between gap-2 shrink-0">
+          <div class="inline-flex rounded-lg bg-[#eae0ca] p-0.5 border border-[#d6c8ad] text-[11px]">
+            <button type="button" data-week-sub="1" class="week-sub-btn px-2.5 py-1 rounded-md text-[#5c4f42] hover:bg-[#e1d4b8] font-semibold transition">✅ 주간 할일 · 요일 배치</button>
+            <button type="button" data-week-sub="2" class="week-sub-btn px-2.5 py-1 rounded-md bg-[#5c765c] text-[#fffaf2] font-bold transition">🕒 주간 시간표</button>
+          </div>
+          <span class="hidden sm:inline text-[10.5px] text-[#7a6b5c]">배정된 일정을 눌러 5분 단위 시간표에 확정합니다</span>
+        </div>
         <div id="p2SplitContainer" class="page2-split">
           <!-- 왼쪽 컨트롤 패널: 일정 목록 + 요일 선택 + 5분 단위 넓은 시간 설정 -->
           <div id="p2LeftPane" style="flex-basis: 41.67%; min-width: 240px;" class="shrink-0 bg-[#faf5e9] flex flex-col min-h-0 overflow-y-auto note-scroll">
@@ -2305,6 +2321,98 @@
             </div>
             <div id="p5DetailBody" class="flex-1 overflow-y-auto note-scroll p-4">
               <!-- JS 렌더링 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6페이지: 오늘 요약 · 가계부 통계 ==================== -->
+      <section id="page6View" class="hidden flex-1 min-h-0 flex flex-col bg-[#faf5e9] paper-dots">
+        <div class="px-4 py-2.5 border-b border-[#e2d7c0] bg-[#f3ead6]/95 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <h2 class="serif-title text-sm sm:text-base font-bold text-[#2d251e]">📊 오늘 요약 &amp; 가계부 통계</h2>
+            <span id="p6TodayDateBadge" class="px-2 py-0.5 rounded-full bg-[#e8dec7] text-[#5c4f42] text-[10.5px] font-bold">오늘</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button id="btnP6PrevMonth" type="button" class="w-6 h-6 rounded-lg bg-[#eae0ca] hover:bg-[#dfd1b5] font-bold text-[#5c4f42]">◀</button>
+            <span id="p6PeriodLabel" class="font-bold text-[#2d251e] px-1">2026년 12월</span>
+            <button id="btnP6NextMonth" type="button" class="w-6 h-6 rounded-lg bg-[#eae0ca] hover:bg-[#dfd1b5] font-bold text-[#5c4f42]">▶</button>
+            <button id="btnP6Today" type="button" class="ml-1 px-2 py-0.5 rounded-lg bg-[#fffdf8] hover:bg-[#efe6d3] border border-[#d5c8ae] text-[10.5px] font-bold text-[#3b6978]">이번 달</button>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto note-scroll p-3.5 sm:p-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 max-w-7xl mx-auto">
+            <!-- 좌측 열: 오늘 일정 + 오늘 할 일 달성률 & 미완료 바로 체크 -->
+            <div class="space-y-3.5">
+              <!-- 1) 오늘 일정 -->
+              <div class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="serif-title text-sm font-bold text-[#2d251e]">📅 오늘의 일정</h3>
+                  <span id="p6TodayEventCount" class="px-2 py-0.5 rounded-full bg-[#f6e1da] text-[#8f3d26] text-[10.5px] font-bold">0건</span>
+                </div>
+                <div id="p6TodayEventList" class="space-y-1.5 text-xs"></div>
+              </div>
+
+              <!-- 2) 오늘 할 일 현황 + 미완료 체크박스 -->
+              <div class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="serif-title text-sm font-bold text-[#2d251e]">✅ 오늘 할 일 현황</h3>
+                  <span id="p6TodoRateBadge" class="px-2 py-0.5 rounded-full bg-[#e1ebe0] text-[#2f452f] text-[10.5px] font-bold">0%</span>
+                </div>
+                <div id="p6TodoKpiGrid" class="grid grid-cols-3 gap-2 text-center"></div>
+                <div class="w-full h-2 rounded-full bg-[#efe6d3] overflow-hidden">
+                  <div id="p6TodoProgressBar" class="h-full rounded-full bg-[#5c765c] transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="pt-1 border-t border-[#ece2cd] space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-[#8f3d26]">아직 못 한 일 (체크해서 바로 완료)</span>
+                    <span id="p6TodoUndoneCount" class="text-[10.5px] font-bold text-[#8c7b69]">0개</span>
+                  </div>
+                  <div id="p6TodoUndoneList" class="space-y-1.5 text-xs"></div>
+                </div>
+                <div id="p6TodoOverdueWrap" class="hidden pt-2 border-t border-[#e2b8aa] space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-[#8f3d26]">⏰ 기한 지난 미완료 할 일</span>
+                    <span id="p6TodoOverdueCount" class="text-[10.5px] font-bold text-[#8f3d26]">0개</span>
+                  </div>
+                  <div id="p6TodoOverdueList" class="space-y-1.5 max-h-52 overflow-y-auto note-scroll text-xs"></div>
+                </div>
+                <div id="p6TodoDoneWrap" class="hidden pt-2 border-t border-[#ece2cd] space-y-1.5">
+                  <div class="text-[10.5px] font-bold text-[#5c765c]">완료한 오늘 할 일</div>
+                  <div id="p6TodoDoneList" class="space-y-1 text-xs"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 우측 열: 가계부 고정비용·고정수입 + 항목별 초성/태그 월·연 검색 -->
+            <div class="space-y-3.5">
+              <!-- 3) 고정수입 · 고정비용 -->
+              <div class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="serif-title text-sm font-bold text-[#2d251e]">🔁 가계부 고정수입 · 고정비용</h3>
+                  <button id="btnP6GoLedger" type="button" class="px-2 py-0.5 rounded-lg bg-[#efe6d3] hover:bg-[#e4d7bd] border border-[#d5c8ae] text-[10.5px] font-bold text-[#4a3e33]">가계부 이동 →</button>
+                </div>
+                <div id="p6FixedKpiGrid" class="grid grid-cols-3 gap-2 text-center"></div>
+                <div id="p6FixedList" class="space-y-1.5 max-h-56 overflow-y-auto note-scroll text-xs"></div>
+              </div>
+
+              <!-- 4) 항목별 월·연 사용액 초성/태그 검색 -->
+              <div class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="serif-title text-sm font-bold text-[#2d251e]">🔎 항목별 월 · 연 사용액 검색</h3>
+                  <span class="text-[10px] font-semibold text-[#7a6b5c]">초성 검색 · 태그 클릭 지원</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="p6LedgerSearchInput" type="search" placeholder="항목·메모·초성 입력 (예: 식비, ㅅㅂ, ㅇㅁ, 통신비)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#faf5e9] border border-[#d5c8ae] text-xs text-[#2d251e] placeholder-[#9b8d7d] focus:outline-none focus:border-[#3b6978]" />
+                  <button id="btnP6LedgerSearchClear" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#efe6d3] hover:bg-[#e4d7bd] border border-[#d5c8ae] text-xs font-bold text-[#5c4f42]">초기화</button>
+                  <button id="btnP6LedgerExportCsv" type="button" title="검색 결과를 Excel 호환 CSV 파일로 저장" class="px-2.5 py-1.5 rounded-xl bg-[#3b6978] hover:bg-[#2f5460] text-[#fffaf2] text-xs font-bold shrink-0">⬇ CSV</button>
+                </div>
+                <div id="p6LedgerTagChips" class="flex flex-wrap gap-1.5"></div>
+                <div id="p6SearchKpiGrid" class="grid grid-cols-3 gap-2 text-center"></div>
+                <div id="p6SearchMonthlyBars" class="space-y-1"></div>
+                <div id="p6SearchResultList" class="space-y-1.5 max-h-64 overflow-y-auto note-scroll text-xs"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -3276,6 +3384,20 @@
       </div>
       <div id="p0LedgerModalSummary" class="px-4 py-2.5 bg-[#f7f0e0] border-b border-[#e2d7c0] grid grid-cols-3 gap-2 text-center shrink-0"></div>
       <div id="p0LedgerModalBody" class="flex-1 overflow-y-auto note-scroll p-4 space-y-2 text-xs"></div>
+      <form id="p0LedgerQuickForm" class="px-3.5 py-2.5 bg-[#f7f0e0] border-t border-[#e2d7c0] space-y-1.5 text-xs shrink-0">
+        <div class="grid grid-cols-12 gap-1.5">
+          <select id="p0LqType" class="col-span-3 px-1.5 py-1.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] font-bold text-[#2d251e]">
+            <option value="expense">지출</option>
+            <option value="income">수입</option>
+          </select>
+          <input id="p0LqCat" type="text" maxlength="20" placeholder="분류 (예: 식비)" class="col-span-4 px-2 py-1.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] text-[#2d251e]" />
+          <input id="p0LqAmount" type="number" min="1" step="1" required placeholder="금액(원)" class="col-span-5 px-2 py-1.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] text-[#2d251e]" />
+        </div>
+        <div class="flex gap-1.5">
+          <input id="p0LqMemo" type="text" maxlength="60" placeholder="메모 (예: 점심 김치찌개)" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] text-[#2d251e]" />
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#b85d43] hover:bg-[#a34e36] text-[#fffaf2] text-[11px] font-bold shrink-0">+ 추가</button>
+        </div>
+      </form>
       <div class="px-4 py-2.5 bg-[#f3ead6]/90 border-t border-[#e2d7c0] flex items-center justify-between gap-2 shrink-0">
         <button id="btnP0LedgerGoPage4" type="button" class="px-3 py-1.5 rounded-xl bg-[#5c765c] hover:bg-[#4c634c] text-[#fffaf2] text-xs font-bold transition">+ 이 날 가계부 추가 · 수정 →</button>
         <button id="btnP0LedgerCloseBottom" type="button" class="px-3 py-1.5 rounded-xl bg-[#eae0ca] hover:bg-[#dfd1b5] text-xs font-bold text-[#4a3e33] transition">닫기</button>
@@ -4365,14 +4487,22 @@
           if (typeof renderCoverQuickMode === 'function') renderCoverQuickMode();
         }
         state.currentPage = pageNum;
-        for (let i = 0; i <= 5; i++) {
+        if (pageNum === 1 || pageNum === 2) {
+          state.lastWeekSubPage = pageNum;
+        }
+        for (let i = 0; i <= 6; i++) {
           const view = document.getElementById('page' + i + 'View');
-          const btn = document.getElementById('btnPage' + i);
           if (view) view.classList.toggle('hidden', pageNum !== i);
-          if (btn) btn.classList.toggle('active', pageNum === i);
+          const btn = document.getElementById('btnPage' + i);
+          if (btn) {
+            const isTabActive = (i === 1) ? (pageNum === 1 || pageNum === 2) : (pageNum === i);
+            btn.classList.toggle('active', isTabActive);
+          }
         }
         document.querySelectorAll('#mobileBottomNav [data-mobile-page]').forEach(mb => {
-          mb.classList.toggle('active', Number(mb.dataset.mobilePage) === pageNum);
+          const mp = Number(mb.dataset.mobilePage);
+          const isMobActive = (mp === 1) ? (pageNum === 1 || pageNum === 2) : (mp === pageNum);
+          mb.classList.toggle('active', isMobActive);
         });
         if (window.innerWidth <= 600) {
           window.scrollTo({ top: 0, behavior: 'instant' });
@@ -5668,6 +5798,7 @@
           const container = document.getElementById('p0LeftPane');
           if (!splitter || !container) return;
           splitter.addEventListener('dblclick', () => {
+            if (!state.layout) state.layout = createDefaultLayout();
             if (document.documentElement.classList.contains('ui-stacked')) {
               state.layout.p0CalRowPxMobile = 60;
             } else {
@@ -5685,6 +5816,7 @@
             const isStacked = document.documentElement.classList.contains('ui-stacked');
             const startY = e.clientY;
             const rect = container.getBoundingClientRect();
+            if (!state.layout) state.layout = createDefaultLayout();
             const startPct = state.layout.p1VipBottomPct || 26;
             const startMobPx = Number(state.layout.p0CalRowPxMobile || 60);
             function onMove(ev) {
@@ -8886,7 +9018,7 @@
         let incSum = 0;
         let expSum = 0;
         entries.forEach(en => {
-          const amt = Number(en.amount || 0);
+          const amt = toSafeLedgerAmount(en.amount);
           if (en.type === 'income') incSum += amt;
           else expSum += amt;
         });
@@ -8918,7 +9050,7 @@
           const sorted = [...entries].sort((a, b) => (a.type === b.type ? 0 : (a.type === 'income' ? -1 : 1)));
           sorted.forEach(en => {
             const isInc = en.type === 'income';
-            const amt = Number(en.amount || 0);
+            const amt = toSafeLedgerAmount(en.amount);
             const card = document.createElement('div');
             card.className = 'p-3 rounded-xl bg-[#fffdf8] border border-[#dcd0b8] flex items-start justify-between gap-2.5 shadow-sm';
             const repLbl = en.repeat === 'monthly' ? '매월' : (en.repeat === 'weekly' ? '매주' : (en.repeat === 'yearly' ? '매년' : ''));
@@ -8975,7 +9107,7 @@
           ((getP4 && getP4().entries) || []).forEach(entry => {
             if (!entry || !entry.date) return;
             if (!ledgerByDate[entry.date]) ledgerByDate[entry.date] = { inc: 0, exp: 0, count: 0, items: [] };
-            const amt = Number(entry.amount || 0);
+            const amt = toSafeLedgerAmount(entry.amount);
             if (entry.type === 'income') ledgerByDate[entry.date].inc += amt;
             else ledgerByDate[entry.date].exp += amt;
             ledgerByDate[entry.date].count += 1;
@@ -9768,6 +9900,7 @@
         renderP3Detail();
         renderP4Ledger();
         renderP5Contacts();
+        if (typeof renderP6Stats === 'function') renderP6Stats();
       }
 
       function escapeHtml(str) {
@@ -9779,12 +9912,572 @@
       }
 
       /* ==================== 이벤트 바인딩 ==================== */
-      document.getElementById('btnPage0').addEventListener('click', () => setPage(0));
-      document.getElementById('btnPage1').addEventListener('click', () => setPage(1));
-      document.getElementById('btnPage2').addEventListener('click', () => setPage(2));
-      document.getElementById('btnPage3').addEventListener('click', () => setPage(3));
-      document.getElementById('btnPage4').addEventListener('click', () => setPage(4));
-      document.getElementById('btnPage5').addEventListener('click', () => setPage(5));
+      document.getElementById('btnPage0')?.addEventListener('click', () => setPage(0));
+      document.getElementById('btnPage1')?.addEventListener('click', () => setPage(state.lastWeekSubPage === 2 ? 2 : 1));
+      document.getElementById('btnPage3')?.addEventListener('click', () => setPage(3));
+      document.getElementById('btnPage4')?.addEventListener('click', () => setPage(4));
+      document.getElementById('btnPage5')?.addEventListener('click', () => setPage(5));
+      document.getElementById('btnPage6')?.addEventListener('click', () => setPage(6));
+      document.querySelectorAll('.week-sub-btn').forEach(b => {
+        b.addEventListener('click', () => setPage(Number(b.dataset.weekSub || 1)));
+      });
+
+      /* ==================== 6페이지: 오늘 요약 & 가계부 통계 ==================== */
+      let __p6LedgerQuery = '';
+      let __p6SearchDebounce = null;
+
+      function toSafeLedgerAmount(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+        const cleaned = String(val || '0').replace(/[^0-9.-]/g, '');
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function calcRecurringMonthlyFactor(rep) {
+        if (rep === 'monthly') return 1;
+        if (rep === 'weekly') return 4.33;
+        if (rep === 'biweekly') return 2.17;
+        if (rep === 'daily') return 30;
+        if (rep === 'weekday') return 21.7;
+        if (rep === 'yearly') return 1 / 12;
+        return 0;
+      }
+
+      function calcRecurringYearlyFactor(rep) {
+        if (rep === 'monthly') return 12;
+        if (rep === 'weekly') return 52;
+        if (rep === 'biweekly') return 26;
+        if (rep === 'daily') return 365;
+        if (rep === 'weekday') return 260;
+        if (rep === 'yearly') return 1;
+        return 0;
+      }
+
+      function renderP6Stats() {
+        const y = state.activeYear || new Date().getFullYear();
+        const m = state.activeMonth || (new Date().getMonth() + 1);
+        const ymPrefix = `${y}-${pad2(m)}`;
+        const yPrefix = `${y}-`;
+
+        const badge = document.getElementById('p6TodayDateBadge');
+        if (badge) badge.textContent = formatKoreanDateLabel(TODAY_STR);
+        const pLbl = document.getElementById('p6PeriodLabel');
+        if (pLbl) pLbl.textContent = `${y}년 ${m}월`;
+
+        // 1) 오늘 일정
+        const todayEvs = collectAllCalendarEvents()
+          .filter(ev => ev && ev.date === TODAY_STR)
+          .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+        const evCntEl = document.getElementById('p6TodayEventCount');
+        if (evCntEl) evCntEl.textContent = `${todayEvs.length}건`;
+        const evListEl = document.getElementById('p6TodayEventList');
+        if (evListEl) {
+          evListEl.innerHTML = '';
+          if (todayEvs.length === 0) {
+            evListEl.innerHTML = '<div class="py-5 text-center text-[#9b8d7d]">오늘 등록된 일정이 없습니다.</div>';
+          } else {
+            todayEvs.forEach(ev => {
+              const row = document.createElement('div');
+              row.className = 'px-2.5 py-2 rounded-xl bg-[#faf5e9] hover:bg-[#f2e8d4] border border-[#e2d7c0] flex items-center justify-between gap-2 cursor-pointer transition';
+              const badgeTxt = ev.origin === 'gcal' ? '구글' : (ev.origin === 'p3' ? '일정' : '시간표');
+              row.innerHTML = `
+                <div class="min-w-0 flex-1 flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold shrink-0" style="background:${ev.color.bg};color:${ev.color.text};border:1px solid ${ev.color.border}">${badgeTxt}</span>
+                  <span class="text-[10.5px] font-bold text-[#6e2f1e] shrink-0">${escapeHtml(ev.timeLabel || '하루종일')}</span>
+                  <span class="font-bold text-[#2d251e] truncate ${ev.done ? 'line-through opacity-55' : ''}">${escapeHtml(ev.title)}</span>
+                </div>
+                <span class="text-[10px] text-[#8c7b69] shrink-0">보기 →</span>
+              `;
+              row.addEventListener('click', () => navigateToCalendarEvent(ev));
+              evListEl.appendChild(row);
+            });
+          }
+        }
+
+        // 2) 오늘 할 일 달성률 + 미완료 항목 바로 체크
+        const p3 = getP3();
+        const todayTodos = (p3.todos || []).filter(t => t && t.dueDate === TODAY_STR);
+        const doneTodos = todayTodos.filter(t => t.done);
+        const undoneTodos = todayTodos.filter(t => !t.done);
+        const totalCnt = todayTodos.length;
+        const doneCnt = doneTodos.length;
+        const undoneCnt = undoneTodos.length;
+        const rate = totalCnt > 0 ? Math.round((doneCnt / totalCnt) * 100) : 0;
+
+        const rateEl = document.getElementById('p6TodoRateBadge');
+        if (rateEl) rateEl.textContent = totalCnt > 0 ? `달성 ${rate}%` : '오늘 할 일 없음';
+        const barEl = document.getElementById('p6TodoProgressBar');
+        if (barEl) barEl.style.width = `${rate}%`;
+        const kpiEl = document.getElementById('p6TodoKpiGrid');
+        if (kpiEl) {
+          kpiEl.innerHTML = `
+            <div class="p-2 rounded-xl bg-[#faf5e9] border border-[#e2d7c0]">
+              <div class="text-[10px] font-bold text-[#7a6b5c]">오늘 전체</div>
+              <div class="text-sm font-extrabold text-[#2d251e] tabular-nums">${totalCnt}개</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#e1ebe0]/75 border border-[#b7ccb5]">
+              <div class="text-[10px] font-bold text-[#4a634a]">완료</div>
+              <div class="text-sm font-extrabold text-[#2f452f] tabular-nums">${doneCnt}개</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#f6e1da]/75 border border-[#e2b8aa]">
+              <div class="text-[10px] font-bold text-[#8f3d26]">못 한 일</div>
+              <div class="text-sm font-extrabold text-[#8f3d26] tabular-nums">${undoneCnt}개</div>
+            </div>
+          `;
+        }
+        const undoneCntEl = document.getElementById('p6TodoUndoneCount');
+        if (undoneCntEl) undoneCntEl.textContent = `${undoneCnt}개`;
+        const undoneListEl = document.getElementById('p6TodoUndoneList');
+        if (undoneListEl) {
+          undoneListEl.innerHTML = '';
+          if (undoneTodos.length === 0) {
+            undoneListEl.innerHTML = totalCnt > 0
+              ? '<div class="py-4 text-center text-[#2f452f] font-bold">🎉 오늘 할 일을 모두 완료했습니다!</div>'
+              : '<div class="py-4 text-center text-[#9b8d7d]">오늘 마감으로 등록된 할 일이 없습니다.</div>';
+          } else {
+            undoneTodos.forEach(td => {
+              const item = document.createElement('label');
+              item.className = 'flex items-start gap-2.5 px-2.5 py-2 rounded-xl bg-[#faf5e9] hover:bg-[#f2e8d4] border border-[#e2d7c0] cursor-pointer transition';
+              const chk = document.createElement('input');
+              chk.type = 'checkbox';
+              chk.className = 'mt-0.5 w-4 h-4 accent-[#5c765c] shrink-0 cursor-pointer';
+              chk.checked = false;
+              chk.addEventListener('change', () => {
+                if (typeof toggleP3TodoDone === 'function') {
+                  toggleP3TodoDone(td);
+                  if (!td.repeat || td.repeat === 'none') showToast(`✓ "${td.title}" 완료 처리했습니다`);
+                } else {
+                  td.done = true;
+                  td.updatedAt = Date.now();
+                  saveState();
+                  renderAll();
+                }
+              });
+              const info = document.createElement('div');
+              info.className = 'min-w-0 flex-1';
+              info.innerHTML = `
+                <div class="font-bold text-[#2d251e] break-words">${escapeHtml(td.title)}</div>
+                <div class="flex items-center flex-wrap gap-1 mt-0.5 text-[10px] text-[#7a6b5c]">
+                  ${td.dueTime ? `<span class="font-bold text-[#b85d43]">${escapeHtml(td.dueTime)}</span>` : ''}
+                  ${(td.tags || []).map(tg => `<span class="px-1.5 py-0.2 rounded-full bg-[#efe6d3] text-[#5c4f42] font-semibold">${escapeHtml(tg)}</span>`).join('')}
+                </div>
+              `;
+              item.appendChild(chk);
+              item.appendChild(info);
+              undoneListEl.appendChild(item);
+            });
+          }
+        }
+        const overdueTodos = (p3.todos || [])
+          .filter(t => t && !t.done && t.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(String(t.dueDate)) && t.dueDate < TODAY_STR)
+          .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
+        const overdueWrapEl = document.getElementById('p6TodoOverdueWrap');
+        const overdueCntEl = document.getElementById('p6TodoOverdueCount');
+        const overdueListEl = document.getElementById('p6TodoOverdueList');
+        if (overdueWrapEl && overdueListEl) {
+          if (overdueTodos.length > 0) {
+            overdueWrapEl.classList.remove('hidden');
+            if (overdueCntEl) overdueCntEl.textContent = `${overdueTodos.length}개`;
+            overdueListEl.innerHTML = '';
+            const todayParts = TODAY_STR.split('-').map(Number);
+            const todayMs = Date.UTC(todayParts[0], todayParts[1] - 1, todayParts[2]);
+            overdueTodos.slice(0, 30).forEach(td => {
+              const dp = String(td.dueDate).split('-').map(Number);
+              const diffDays = Math.max(1, Math.round((todayMs - Date.UTC(dp[0], dp[1] - 1, dp[2])) / 86400000));
+              const item = document.createElement('label');
+              item.className = 'flex items-start gap-2.5 px-2.5 py-2 rounded-xl bg-[#f6e1da]/45 hover:bg-[#f6e1da]/75 border border-[#e2b8aa] cursor-pointer transition';
+              const chk = document.createElement('input');
+              chk.type = 'checkbox';
+              chk.className = 'mt-0.5 w-4 h-4 accent-[#b85d43] shrink-0 cursor-pointer';
+              chk.checked = false;
+              chk.addEventListener('change', () => {
+                if (typeof toggleP3TodoDone === 'function') {
+                  toggleP3TodoDone(td);
+                  if (!td.repeat || td.repeat === 'none') showToast(`✓ "${td.title}" 완료 처리했습니다`);
+                } else {
+                  td.done = true;
+                  td.updatedAt = Date.now();
+                  saveState();
+                  renderAll();
+                }
+              });
+              const info = document.createElement('div');
+              info.className = 'min-w-0 flex-1';
+              info.innerHTML = `
+                <div class="font-bold text-[#2d251e] break-words">${escapeHtml(td.title)}</div>
+                <div class="flex items-center flex-wrap gap-1 mt-0.5 text-[10px]">
+                  <span class="px-1.5 py-0.2 rounded bg-[#b85d43] text-[#fffaf2] font-bold">D+${diffDays}</span>
+                  <span class="text-[#8f3d26] font-semibold">${escapeHtml(td.dueDate)}${td.dueTime ? ' ' + escapeHtml(td.dueTime) : ''}</span>
+                  ${(td.tags || []).map(tg => `<span class="px-1.5 py-0.2 rounded-full bg-[#fffdf8] text-[#5c4f42] font-semibold">${escapeHtml(tg)}</span>`).join('')}
+                </div>
+              `;
+              item.appendChild(chk);
+              item.appendChild(info);
+              overdueListEl.appendChild(item);
+            });
+          } else {
+            overdueWrapEl.classList.add('hidden');
+          }
+        }
+
+        const doneWrapEl = document.getElementById('p6TodoDoneWrap');
+        const doneListEl = document.getElementById('p6TodoDoneList');
+        if (doneWrapEl && doneListEl) {
+          if (doneTodos.length > 0) {
+            doneWrapEl.classList.remove('hidden');
+            doneListEl.innerHTML = '';
+            doneTodos.forEach(td => {
+              const item = document.createElement('label');
+              item.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#f6f1e4] text-[#7a6b5c] cursor-pointer';
+              const chk = document.createElement('input');
+              chk.type = 'checkbox';
+              chk.className = 'w-3.5 h-3.5 accent-[#5c765c] shrink-0';
+              chk.checked = true;
+              chk.addEventListener('change', () => {
+                if (typeof toggleP3TodoDone === 'function') {
+                  toggleP3TodoDone(td);
+                } else {
+                  td.done = false;
+                  td.updatedAt = Date.now();
+                  saveState();
+                  renderAll();
+                }
+              });
+              const span = document.createElement('span');
+              span.className = 'line-through truncate';
+              span.textContent = td.title;
+              item.appendChild(chk);
+              item.appendChild(span);
+              doneListEl.appendChild(item);
+            });
+          } else {
+            doneWrapEl.classList.add('hidden');
+          }
+        }
+
+        // 3) 가계부 고정수입 · 고정비용
+        const entries = (getP4 && getP4().entries) || [];
+        const fixedEntries = entries.filter(en => en && en.repeat && en.repeat !== 'none' && calcRecurringMonthlyFactor(en.repeat) > 0);
+        // 동일 고정 항목(분류+메모+유형+주기)이 반복 생성으로 여러 달 쌓여 있을 경우 최신 1건 기준으로 중복 집계 방지
+        const fixedDedupMap = new Map();
+        fixedEntries.forEach(en => {
+          const k = `${en.type}|${en.category || ''}|${(en.memo || '').trim()}|${en.repeat}`;
+          const prev = fixedDedupMap.get(k);
+          const isNewerDate = !prev || String(en.date || '') > String(prev.date || '');
+          const isSameDateNewer = prev && String(en.date || '') === String(prev.date || '') && Number(en.updatedAt || 0) >= Number(prev.updatedAt || 0);
+          if (isNewerDate || isSameDateNewer) {
+            fixedDedupMap.set(k, en);
+          }
+        });
+        const uniqueFixed = [...fixedDedupMap.values()];
+        let fixedIncMonth = 0, fixedExpMonth = 0, fixedIncYear = 0, fixedExpYear = 0;
+        uniqueFixed.forEach(en => {
+          const amt = toSafeLedgerAmount(en.amount);
+          const mf = calcRecurringMonthlyFactor(en.repeat);
+          const yf = calcRecurringYearlyFactor(en.repeat);
+          if (en.type === 'income') {
+            fixedIncMonth += Math.round(amt * mf);
+            fixedIncYear += Math.round(amt * yf);
+          } else {
+            fixedExpMonth += Math.round(amt * mf);
+            fixedExpYear += Math.round(amt * yf);
+          }
+        });
+        const fixedNetMonth = fixedIncMonth - fixedExpMonth;
+        const fixedKpiEl = document.getElementById('p6FixedKpiGrid');
+        if (fixedKpiEl) {
+          fixedKpiEl.innerHTML = `
+            <div class="p-2 rounded-xl bg-[#e1ebe0]/80 border border-[#b7ccb5]">
+              <div class="text-[10px] font-bold text-[#4a634a]">월 고정수입</div>
+              <div class="text-xs sm:text-sm font-extrabold text-[#2f452f] tabular-nums">+${fixedIncMonth.toLocaleString()}원</div>
+              <div class="text-[9.5px] text-[#5c765c]">연 +${fixedIncYear.toLocaleString()}원</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#f6e1da]/80 border border-[#e2b8aa]">
+              <div class="text-[10px] font-bold text-[#8f3d26]">월 고정비용</div>
+              <div class="text-xs sm:text-sm font-extrabold text-[#8f3d26] tabular-nums">-${fixedExpMonth.toLocaleString()}원</div>
+              <div class="text-[9.5px] text-[#a34e36]">연 -${fixedExpYear.toLocaleString()}원</div>
+            </div>
+            <div class="p-2 rounded-xl ${fixedNetMonth < 0 ? 'bg-[#f6e1da]/60 border-[#e2b8aa]' : 'bg-[#eae0ca] border-[#d5c8ae]'} border">
+              <div class="text-[10px] font-bold text-[#5c4f42]">고정 순수지</div>
+              <div class="text-xs sm:text-sm font-extrabold ${fixedNetMonth < 0 ? 'text-[#8f3d26]' : 'text-[#2d251e]'} tabular-nums">${fixedNetMonth > 0 ? '+' : ''}${fixedNetMonth.toLocaleString()}원</div>
+              <div class="text-[9.5px] text-[#7a6b5c]">총 ${uniqueFixed.length}건 등록</div>
+            </div>
+          `;
+        }
+        const fixedListEl = document.getElementById('p6FixedList');
+        if (fixedListEl) {
+          fixedListEl.innerHTML = '';
+          if (uniqueFixed.length === 0) {
+            fixedListEl.innerHTML = '<div class="py-4 text-center text-[#9b8d7d]">반복(매월·매년 등)으로 등록된 고정수입/고정비용이 없습니다.<br/>가계부 탭에서 반복 주기를 설정하면 자동 집계됩니다.</div>';
+          } else {
+            uniqueFixed.sort((a, b) => (a.type === b.type ? Number(b.amount || 0) - Number(a.amount || 0) : (a.type === 'income' ? -1 : 1))).forEach(en => {
+              const isInc = en.type === 'income';
+              const repLabel = REPEAT_LABELS[en.repeat] || en.repeat;
+              const row = document.createElement('div');
+              row.className = 'px-2.5 py-1.5 rounded-xl bg-[#faf5e9] border border-[#e2d7c0] flex items-center justify-between gap-2';
+              row.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold ${isInc ? 'bg-[#e1ebe0] text-[#2f452f]' : 'bg-[#f6e1da] text-[#8f3d26]'}">${isInc ? '수입' : '지출'}</span>
+                    <span class="px-1.5 py-0.2 rounded bg-[#e5eef5] text-[#223a52] text-[9.5px] font-bold">${escapeHtml(repLabel)}</span>
+                    <span class="font-bold text-[#2d251e] truncate">${escapeHtml(en.category || '기타')}</span>
+                  </div>
+                  ${en.memo ? `<div class="text-[10.5px] text-[#6c5e50] truncate mt-0.5">${escapeHtml(en.memo)}</div>` : ''}
+                </div>
+                <span class="font-extrabold tabular-nums shrink-0 ${isInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'}">${isInc ? '+' : '-'}${Number(en.amount || 0).toLocaleString()}원</span>
+              `;
+              fixedListEl.appendChild(row);
+            });
+          }
+        }
+
+        // 4) 가계부 항목별 월·연 사용액 초성/태그 검색
+        renderP6LedgerSearch(entries, y, m, ymPrefix, yPrefix);
+      }
+
+      function renderP6LedgerSearch(entries, y, m, ymPrefix, yPrefix) {
+        const chipBox = document.getElementById('p6LedgerTagChips');
+        const kpiEl = document.getElementById('p6SearchKpiGrid');
+        const barsEl = document.getElementById('p6SearchMonthlyBars');
+        const listEl = document.getElementById('p6SearchResultList');
+        const inp = document.getElementById('p6LedgerSearchInput');
+        if (inp && inp.value !== __p6LedgerQuery) inp.value = __p6LedgerQuery;
+
+        // 태그·분류 칩 자동 생성 (카테고리 + 메모 속 #태그)
+        const tagCounts = {};
+        entries.forEach(en => {
+          if (!en) return;
+          if (en.category) tagCounts[en.category] = (tagCounts[en.category] || 0) + 1;
+          const hashTags = String(en.memo || '').match(/#[가-힣A-Za-z0-9_]+/g) || [];
+          hashTags.forEach(tg => { tagCounts[tg] = (tagCounts[tg] || 0) + 1; });
+        });
+        const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 14);
+        if (chipBox) {
+          chipBox.innerHTML = '';
+          sortedTags.forEach(([label, cnt]) => {
+            const active = __p6LedgerQuery.trim().toLowerCase() === label.toLowerCase();
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = active
+              ? 'px-2 py-0.5 rounded-full bg-[#3b6978] text-[#fffaf2] text-[10.5px] font-bold transition'
+              : 'px-2 py-0.5 rounded-full bg-[#efe6d3] hover:bg-[#e4d7bd] text-[#4a3e33] border border-[#d5c8ae] text-[10.5px] font-semibold transition';
+            btn.textContent = `${label} (${cnt})`;
+            btn.addEventListener('click', () => {
+              __p6LedgerQuery = active ? '' : label;
+              if (inp) inp.value = __p6LedgerQuery;
+              renderP6LedgerSearch(entries, y, m, ymPrefix, yPrefix);
+            });
+            chipBox.appendChild(btn);
+          });
+        }
+
+        const q = __p6LedgerQuery.trim();
+        const matched = entries.filter(en => {
+          if (!en) return false;
+          if (!q) return true;
+          const hay = `${en.category || ''} ${en.memo || ''} ${en.method || ''}`;
+          return matchesChosung(hay, q);
+        });
+
+        let monthExp = 0, monthInc = 0, monthCnt = 0;
+        let yearExp = 0, yearInc = 0, yearCnt = 0;
+        const monthlyExpMap = {};
+        const monthlyIncMap = {};
+        matched.forEach(en => {
+          const amt = toSafeLedgerAmount(en.amount);
+          const dt = String(en.date || '');
+          if (dt.startsWith(ymPrefix)) {
+            monthCnt++;
+            if (en.type === 'income') monthInc += amt;
+            else monthExp += amt;
+          }
+          if (dt.startsWith(yPrefix)) {
+            yearCnt++;
+            const mm = Number(dt.slice(5, 7));
+            if (en.type === 'income') {
+              yearInc += amt;
+              if (mm >= 1 && mm <= 12) monthlyIncMap[mm] = (monthlyIncMap[mm] || 0) + amt;
+            } else {
+              yearExp += amt;
+              if (mm >= 1 && mm <= 12) monthlyExpMap[mm] = (monthlyExpMap[mm] || 0) + amt;
+            }
+          }
+        });
+        const activeMonthsCnt = Math.max(1, Object.keys({ ...monthlyExpMap, ...monthlyIncMap }).length);
+        const avgExp = Math.round(yearExp / activeMonthsCnt);
+        const avgInc = Math.round(yearInc / activeMonthsCnt);
+
+        if (kpiEl) {
+          const isMainlyInc = yearInc > yearExp && yearExp === 0;
+          kpiEl.innerHTML = `
+            <div class="p-2 rounded-xl bg-[#faf5e9] border border-[#dcd0b8]">
+              <div class="text-[10px] font-bold text-[#7a6b5c]">${m}월 합계 (${monthCnt}건)</div>
+              <div class="text-xs sm:text-sm font-extrabold tabular-nums ${isMainlyInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'}">${isMainlyInc ? '+' + monthInc.toLocaleString() : '-' + monthExp.toLocaleString()}원</div>
+              ${!isMainlyInc && monthInc > 0 ? `<div class="text-[9.5px] text-[#2f452f]">수입 +${monthInc.toLocaleString()}</div>` : ''}
+            </div>
+            <div class="p-2 rounded-xl bg-[#e5eef5]/80 border border-[#9db4c9]">
+              <div class="text-[10px] font-bold text-[#223a52]">${y}년 합계 (${yearCnt}건)</div>
+              <div class="text-xs sm:text-sm font-extrabold tabular-nums ${isMainlyInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'}">${isMainlyInc ? '+' + yearInc.toLocaleString() : '-' + yearExp.toLocaleString()}원</div>
+              ${!isMainlyInc && yearInc > 0 ? `<div class="text-[9.5px] text-[#2f452f]">수입 +${yearInc.toLocaleString()}</div>` : ''}
+            </div>
+            <div class="p-2 rounded-xl bg-[#efe6d3]/75 border border-[#d5c8ae]">
+              <div class="text-[10px] font-bold text-[#5c4f42]">월평균 (${activeMonthsCnt}개월)</div>
+              <div class="text-xs sm:text-sm font-extrabold tabular-nums text-[#2d251e]">${(isMainlyInc ? avgInc : avgExp).toLocaleString()}원</div>
+              <div class="text-[9.5px] text-[#7a6b5c]">${q ? `"${escapeHtml(q)}"` : '전체 항목'}</div>
+            </div>
+          `;
+        }
+
+        if (barsEl) {
+          barsEl.innerHTML = '';
+          const usedMonths = Array.from(new Set([...Object.keys(monthlyExpMap), ...Object.keys(monthlyIncMap)].map(Number))).sort((a, b) => a - b);
+          if (usedMonths.length > 0) {
+            const maxVal = Math.max(1, ...usedMonths.map(mm => Math.max(monthlyExpMap[mm] || 0, monthlyIncMap[mm] || 0)));
+            const wrap = document.createElement('div');
+            wrap.className = 'p-2 rounded-xl bg-[#faf5e9] border border-[#e2d7c0] space-y-1';
+            usedMonths.forEach(mm => {
+              const eVal = monthlyExpMap[mm] || 0;
+              const iVal = monthlyIncMap[mm] || 0;
+              const showInc = iVal > 0 && eVal === 0;
+              const val = showInc ? iVal : eVal;
+              const pct = Math.max(4, Math.round((val / maxVal) * 100));
+              const line = document.createElement('div');
+              line.className = 'flex items-center gap-2 text-[10.5px]';
+              line.innerHTML = `
+                <span class="w-8 font-bold ${mm === m ? 'text-[#3b6978]' : 'text-[#6c5e50]'} shrink-0">${mm}월</span>
+                <div class="flex-1 h-2.5 rounded-full bg-[#ebe1cc] overflow-hidden">
+                  <div class="h-full rounded-full ${showInc ? 'bg-[#5c765c]' : 'bg-[#b85d43]'}" style="width:${pct}%"></div>
+                </div>
+                <span class="w-24 text-right font-bold tabular-nums ${showInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'} shrink-0">${showInc ? '+' : '-'}${val.toLocaleString()}원</span>
+              `;
+              wrap.appendChild(line);
+            });
+            barsEl.appendChild(wrap);
+          }
+        }
+
+        if (listEl) {
+          listEl.innerHTML = '';
+          const yearMatched = matched
+            .filter(en => String(en.date || '').startsWith(yPrefix))
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          if (yearMatched.length === 0) {
+            listEl.innerHTML = `<div class="py-4 text-center text-[#9b8d7d]">${y}년에 "${escapeHtml(q)}"와 일치하는 가계부 내역이 없습니다.</div>`;
+          } else {
+            yearMatched.slice(0, 40).forEach(en => {
+              const isInc = en.type === 'income';
+              const row = document.createElement('div');
+              row.className = 'px-2.5 py-1.5 rounded-xl bg-[#faf5e9] border border-[#e2d7c0] flex items-center justify-between gap-2';
+              row.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 text-[10px] text-[#7a6b5c]">
+                    <span class="font-bold">${escapeHtml(en.date || '')}</span>
+                    <span class="px-1.5 py-0.2 rounded bg-[#efe6d3] text-[#4a3e33] font-bold">${escapeHtml(en.category || '기타')}</span>
+                    ${en.method ? `<span>${escapeHtml(en.method)}</span>` : ''}
+                  </div>
+                  ${en.memo ? `<div class="font-bold text-[#2d251e] truncate mt-0.5">${escapeHtml(en.memo)}</div>` : ''}
+                </div>
+                <span class="font-extrabold tabular-nums shrink-0 ${isInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'}">${isInc ? '+' : '-'}${Number(en.amount || 0).toLocaleString()}원</span>
+              `;
+              listEl.appendChild(row);
+            });
+          }
+        }
+      }
+
+      document.getElementById('p6LedgerSearchInput')?.addEventListener('input', (e) => {
+        __p6LedgerQuery = e.target.value || '';
+        clearTimeout(__p6SearchDebounce);
+        __p6SearchDebounce = setTimeout(() => {
+          const y = state.activeYear || new Date().getFullYear();
+          const m = state.activeMonth || (new Date().getMonth() + 1);
+          renderP6LedgerSearch((getP4 && getP4().entries) || [], y, m, `${y}-${pad2(m)}`, `${y}-`);
+        }, 120);
+      });
+      document.getElementById('btnP6LedgerSearchClear')?.addEventListener('click', () => {
+        __p6LedgerQuery = '';
+        const inp = document.getElementById('p6LedgerSearchInput');
+        if (inp) inp.value = '';
+        const y = state.activeYear || new Date().getFullYear();
+        const m = state.activeMonth || (new Date().getMonth() + 1);
+        renderP6LedgerSearch((getP4 && getP4().entries) || [], y, m, `${y}-${pad2(m)}`, `${y}-`);
+      });
+      function escapeCsvCellSafe(val) {
+        let s = String(val == null ? '' : val);
+        if (s.length > 0 && ('=+-@\t\r'.indexOf(s.charAt(0)) !== -1)) {
+          s = "'" + s;
+        }
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      document.getElementById('btnP6LedgerExportCsv')?.addEventListener('click', () => {
+        const y = state.activeYear || new Date().getFullYear();
+        const yPrefix = `${y}-`;
+        const q = __p6LedgerQuery.trim();
+        const entries = (getP4 && getP4().entries) || [];
+        const rows = entries
+          .filter(en => en && String(en.date || '').startsWith(yPrefix))
+          .filter(en => !q || matchesChosung(`${en.category || ''} ${en.memo || ''} ${en.method || ''}`, q))
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+        if (rows.length === 0) {
+          showToast('내보낼 검색 결과가 없습니다');
+          return;
+        }
+        const header = ['날짜', '유형', '분류', '결제수단', '메모', '금액'];
+        const lines = [header.map(escapeCsvCellSafe).join(',')];
+        rows.forEach(en => {
+          lines.push([
+            en.date || '',
+            en.type === 'income' ? '수입' : '지출',
+            en.category || '기타',
+            en.method || '',
+            en.memo || '',
+            toSafeLedgerAmount(en.amount)
+          ].map(escapeCsvCellSafe).join(','));
+        });
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const safeTag = q ? '_' + q.replace(/[^가-힣A-Za-z0-9_-]/g, '').slice(0, 12) : '_전체';
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `가계부_검색_${y}${safeTag}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`CSV 파일(${rows.length}건)을 저장했습니다`);
+      });
+
+      document.getElementById('btnP6GoLedger')?.addEventListener('click', () => setPage(4));
+      document.getElementById('btnP6PrevMonth')?.addEventListener('click', () => {
+        let y = state.activeYear || new Date().getFullYear();
+        let m = (state.activeMonth || (new Date().getMonth() + 1)) - 1;
+        if (m < 1) { m = 12; y--; }
+        state.activeYear = y;
+        state.activeMonth = m;
+        syncActiveMonthWeeks();
+        saveState();
+        renderAll();
+      });
+      document.getElementById('btnP6NextMonth')?.addEventListener('click', () => {
+        let y = state.activeYear || new Date().getFullYear();
+        let m = (state.activeMonth || (new Date().getMonth() + 1)) + 1;
+        if (m > 12) { m = 1; y++; }
+        state.activeYear = y;
+        state.activeMonth = m;
+        syncActiveMonthWeeks();
+        saveState();
+        renderAll();
+      });
+      document.getElementById('btnP6Today')?.addEventListener('click', () => {
+        const now = new Date();
+        state.activeYear = now.getFullYear();
+        state.activeMonth = now.getMonth() + 1;
+        syncActiveMonthWeeks();
+        saveState();
+        renderAll();
+      });
 
       /* 1페이지 --세부설정-- 이벤트 */
       document.getElementById('btnP1DetailToggle').addEventListener('click', () => {
@@ -13004,7 +13697,10 @@
 
       /* ==================== v16.1 모바일 하단 내비 · 범용 빠른 입력 시트 · 키보드 자동 스크롤 ==================== */
       document.querySelectorAll('#mobileBottomNav [data-mobile-page]').forEach(btn => {
-        btn.addEventListener('click', () => setPage(Number(btn.dataset.mobilePage)));
+        btn.addEventListener('click', () => {
+          const mp = Number(btn.dataset.mobilePage);
+          setPage(mp === 1 ? (state.lastWeekSubPage === 2 ? 2 : 1) : mp);
+        });
       });
 
       const qaSheet = document.getElementById('quickAddSheet');
@@ -13487,22 +14183,61 @@
         document.getElementById('btnCloseP0LedgerModal')?.addEventListener('click', closeFn);
         document.getElementById('btnP0LedgerCloseBottom')?.addEventListener('click', closeFn);
         modal.addEventListener('click', (e) => { if (e.target === modal) closeFn(); });
-        document.getElementById('btnP0LedgerPrevDay')?.addEventListener('click', () => {
+        const stepLedgerDay = (delta) => {
           const cur = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
-          const next = addDaysStr(cur, -1);
+          const next = addDaysStr(cur, delta);
+          const [ny, nm] = next.split('-').map(Number);
           getP0().selectedDate = next;
+          if (ny && nm) {
+            state.activeYear = ny;
+            state.activeMonth = nm;
+            syncActiveMonthWeeks();
+          }
           saveState();
           renderP0Calendar();
+          renderP1VipBottom();
           openP0LedgerDayModal(next);
-        });
-        document.getElementById('btnP0LedgerNextDay')?.addEventListener('click', () => {
-          const cur = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
-          const next = addDaysStr(cur, 1);
-          getP0().selectedDate = next;
-          saveState();
-          renderP0Calendar();
-          openP0LedgerDayModal(next);
-        });
+        };
+        document.getElementById('btnP0LedgerPrevDay')?.addEventListener('click', () => stepLedgerDay(-1));
+        document.getElementById('btnP0LedgerNextDay')?.addEventListener('click', () => stepLedgerDay(1));
+        const lqForm = document.getElementById('p0LedgerQuickForm');
+        if (lqForm) {
+          lqForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const targetIso = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
+            const tp = (document.getElementById('p0LqType')?.value === 'income') ? 'income' : 'expense';
+            const catRaw = (document.getElementById('p0LqCat')?.value || '').trim();
+            const cat = catRaw || (tp === 'income' ? '급여/수입' : '식비');
+            const amtRaw = document.getElementById('p0LqAmount')?.value;
+            const amt = Math.max(0, Math.round(toSafeLedgerAmount(amtRaw)));
+            const memo = (document.getElementById('p0LqMemo')?.value || '').trim();
+            if (!amt || amt <= 0) {
+              showToast('금액을 1원 이상 입력해 주세요');
+              return;
+            }
+            const p4 = getP4();
+            if (!Array.isArray(p4.entries)) p4.entries = [];
+            p4.entries.unshift({
+              id: 'lg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              type: tp,
+              date: targetIso,
+              category: cat,
+              amount: amt,
+              method: tp === 'income' ? '계좌이체' : '카드',
+              memo: memo || cat,
+              repeat: 'none',
+              updatedAt: Date.now()
+            });
+            saveState();
+            const amtEl = document.getElementById('p0LqAmount');
+            const memoEl = document.getElementById('p0LqMemo');
+            if (amtEl) amtEl.value = '';
+            if (memoEl) memoEl.value = '';
+            renderAll();
+            openP0LedgerDayModal(targetIso);
+            showToast(`${tp === 'income' ? '수입' : '지출'} ${amt.toLocaleString()}원을 추가했습니다`);
+          });
+        }
         document.getElementById('btnP0LedgerGoPage4')?.addEventListener('click', () => {
           const cur = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
           closeFn();
@@ -14449,7 +15184,14 @@
         const zm = document.getElementById('p0DayZoomModal');
         const closeZm = () => { if (zm) zm.classList.add('hidden'); };
         const openBtn = document.getElementById('btnP0OpenZoomModal');
-        if (openBtn) openBtn.addEventListener('click', () => openP0DayZoomModal(getP0().selectedDate || TODAY_STR, ''));
+        if (openBtn) openBtn.addEventListener('click', () => {
+          const sel = getP0().selectedDate || TODAY_STR;
+          if (getP0().sourceFilter === 'ledger' && typeof openP0LedgerDayModal === 'function') {
+            openP0LedgerDayModal(sel);
+          } else {
+            openP0DayZoomModal(sel, '');
+          }
+        });
         const closeBtn = document.getElementById('btnCloseP0DayZoom');
         if (closeBtn) closeBtn.addEventListener('click', closeZm);
         const closeBot = document.getElementById('btnP0ZoomCloseBottom');
