@@ -116,8 +116,29 @@
       flex: 1 0 auto;
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      grid-auto-rows: minmax(92px, 1fr);
+      grid-auto-rows: minmax(var(--p0-cal-row-px, 92px), 1fr);
       box-sizing: border-box;
+    }
+    /* 첫화면 달력 경계 드래그 핸들 상시 가시화 */
+    #p0Splitter::after {
+      opacity: 0.7;
+      transform: translate(-50%, -50%) scaleY(1);
+      width: 4px;
+      height: 36px;
+      background: rgba(155, 134, 110, 0.75);
+    }
+    #p1RightHSplitter {
+      height: 8px;
+      background: rgba(235, 224, 202, 0.9);
+      border-top: 1px solid rgba(198, 182, 153, 0.72);
+      border-bottom: 1px solid rgba(198, 182, 153, 0.55);
+    }
+    #p1RightHSplitter::after {
+      opacity: 0.85;
+      transform: translate(-50%, -50%) scaleX(1);
+      height: 4px;
+      width: 44px;
+      background: rgba(155, 134, 110, 0.8);
     }
     #p0CalendarGrid.p0-week-mode {
       grid-auto-rows: minmax(220px, 1fr);
@@ -510,14 +531,14 @@
         position: static !important;
       }
       #p0CalendarGrid {
-        grid-auto-rows: minmax(60px, auto) !important;
+        grid-auto-rows: minmax(var(--p0-cal-row-px-m, 60px), auto) !important;
         flex: none !important;
       }
       #p0CalendarGrid.p0-week-mode {
         grid-auto-rows: minmax(150px, auto) !important;
       }
       #p0CalendarGrid > div {
-        min-height: 60px !important;
+        min-height: var(--p0-cal-row-px-m, 60px) !important;
         padding: 3px !important;
       }
       #p0CalendarGrid > div.p0-week-cell {
@@ -968,6 +989,15 @@
     html.ui-stacked .splitter-h {
       display: none !important;
     }
+    html.ui-stacked #p1RightHSplitter {
+      display: block !important;
+      height: 16px !important;
+      background: #efe6d3;
+      border-top: 1px solid #d5c8ae;
+      border-bottom: 1px solid #d5c8ae;
+      cursor: ns-resize;
+      touch-action: none;
+    }
 
     html[data-zoom="150"] header,
     html[data-zoom="200"] header,
@@ -1370,16 +1400,13 @@
                 <button type="button" data-p0-source="p3" class="p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#5c4f42] font-semibold">일정</button>
                 <button type="button" data-p0-source="personal" class="p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#5c4f42] font-semibold">개인</button>
                 <button type="button" data-p0-source="company" class="p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#5c4f42] font-semibold">회사</button>
+                <button type="button" data-p0-source="ledger" class="p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#2f452f] font-semibold">💰 가계부</button>
                 <select id="p0TagFilter" class="px-1.5 py-0.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[10.5px] font-semibold text-[#4a3e33]">
                   <option value="">모든 태그</option>
                 </select>
                 <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[10.5px] font-semibold text-[#5c4f42] cursor-pointer">
                   <input id="chkP0HideDone" type="checkbox" class="accent-[#b85d43]" />
                   <span>완료 숨김</span>
-                </label>
-                <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[10.5px] font-semibold text-[#2f452f] cursor-pointer">
-                  <input id="chkP0ShowLedger" type="checkbox" class="accent-[#5c765c]" />
-                  <span>💰 가계부</span>
                 </label>
               </div>
             </div>
@@ -3229,6 +3256,29 @@
       <div class="px-4 py-2.5 bg-[#f3ead6]/90 border-t border-[#e2d7c0] flex items-center justify-between gap-2 shrink-0">
         <button id="btnP0ZoomAddEvent" type="button" class="px-3 py-1.5 rounded-xl bg-[#b85d43] hover:bg-[#a34e36] text-[#fffaf2] text-xs font-bold transition">+ 이 날 일정 추가</button>
         <button id="btnP0ZoomCloseBottom" type="button" class="px-3 py-1.5 rounded-xl bg-[#eae0ca] hover:bg-[#dfd1b5] text-xs font-bold text-[#4a3e33] transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0페이지 가계부 날짜별 수입·지출 상세 팝업 -->
+  <div id="p0LedgerDayModal" class="hidden fixed inset-0 z-[71] bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-[#faf5e9] border-t sm:border border-[#cbbda2] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[86dvh]">
+      <div class="px-4 py-3 bg-[#f3ead6] border-b border-[#dcd0b8] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btnP0LedgerPrevDay" type="button" title="이전 날짜" class="w-7 h-7 rounded-lg bg-[#eae0ca] hover:bg-[#dfd1b5] text-xs font-bold text-[#4a3e33] shrink-0">◀</button>
+          <div class="min-w-0 px-1">
+            <h3 id="p0LedgerModalDateTitle" class="serif-title text-sm sm:text-base font-bold text-[#2d251e] truncate">💰 2026년 12월 20일</h3>
+            <div id="p0LedgerModalDateSub" class="text-[10.5px] text-[#7a6b5c] truncate">일별 수입 · 지출 내역</div>
+          </div>
+          <button id="btnP0LedgerNextDay" type="button" title="다음 날짜" class="w-7 h-7 rounded-lg bg-[#eae0ca] hover:bg-[#dfd1b5] text-xs font-bold text-[#4a3e33] shrink-0">▶</button>
+        </div>
+        <button id="btnCloseP0LedgerModal" type="button" class="w-8 h-8 rounded-full bg-[#eae0ca] hover:bg-[#dfd1b5] text-[#4a3e33] text-sm font-bold shrink-0">✕</button>
+      </div>
+      <div id="p0LedgerModalSummary" class="px-4 py-2.5 bg-[#f7f0e0] border-b border-[#e2d7c0] grid grid-cols-3 gap-2 text-center shrink-0"></div>
+      <div id="p0LedgerModalBody" class="flex-1 overflow-y-auto note-scroll p-4 space-y-2 text-xs"></div>
+      <div class="px-4 py-2.5 bg-[#f3ead6]/90 border-t border-[#e2d7c0] flex items-center justify-between gap-2 shrink-0">
+        <button id="btnP0LedgerGoPage4" type="button" class="px-3 py-1.5 rounded-xl bg-[#5c765c] hover:bg-[#4c634c] text-[#fffaf2] text-xs font-bold transition">+ 이 날 가계부 추가 · 수정 →</button>
+        <button id="btnP0LedgerCloseBottom" type="button" class="px-3 py-1.5 rounded-xl bg-[#eae0ca] hover:bg-[#dfd1b5] text-xs font-bold text-[#4a3e33] transition">닫기</button>
       </div>
     </div>
   </div>
@@ -5390,6 +5440,11 @@
         const p0Bot = document.getElementById('p0TeamBottomPane');
         const p1VipBot = document.getElementById('p1VipBottomPane');
 
+        const calGridEl = document.getElementById('p0CalendarGrid');
+        if (calGridEl) {
+          const mobRowPx = Number(L.p0CalRowPxMobile || 60);
+          calGridEl.style.setProperty('--p0-cal-row-px-m', `${Math.max(44, Math.min(140, mobRowPx))}px`);
+        }
         if (stacked) {
           [p0Left, p1Left, p2Left, p3Left, p3Right, p3Top, p4Left, p5Left, p0Bot, p1VipBot].forEach(el => {
             if (el) el.style.flexBasis = 'auto';
@@ -5598,7 +5653,7 @@
         bindVerticalSplitter(
           'p0Splitter',
           'p0SplitContainer',
-          { get: () => state.layout.p0LeftPct || 70, set: v => (state.layout.p0LeftPct = v), min: 45, max: 80 },
+          { get: () => state.layout.p0LeftPct || 70, set: v => (state.layout.p0LeftPct = v), min: 38, max: 85 },
           70,
           false
         );
@@ -5608,12 +5663,57 @@
           { get: () => state.layout.p0RightBottomPct || 36, set: v => (state.layout.p0RightBottomPct = v), min: 18, max: 62 },
           36
         );
-        bindHorizontalSplitterInvert(
-          'p1RightHSplitter',
-          'p0LeftPane',
-          { get: () => state.layout.p1VipBottomPct || 26, set: v => (state.layout.p1VipBottomPct = v), min: 14, max: 52 },
-          26
-        );
+        (function bindP0CalendarHeightSplitter() {
+          const splitter = document.getElementById('p1RightHSplitter');
+          const container = document.getElementById('p0LeftPane');
+          if (!splitter || !container) return;
+          splitter.addEventListener('dblclick', () => {
+            if (document.documentElement.classList.contains('ui-stacked')) {
+              state.layout.p0CalRowPxMobile = 60;
+            } else {
+              state.layout.p1VipBottomPct = 26;
+            }
+            applyLayoutSizes();
+            saveState();
+            showToast('달력 크기를 기본값으로 되돌렸습니다');
+          });
+          splitter.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            splitter.setPointerCapture(e.pointerId);
+            splitter.classList.add('dragging');
+            document.body.classList.add('is-resizing');
+            const isStacked = document.documentElement.classList.contains('ui-stacked');
+            const startY = e.clientY;
+            const rect = container.getBoundingClientRect();
+            const startPct = state.layout.p1VipBottomPct || 26;
+            const startMobPx = Number(state.layout.p0CalRowPxMobile || 60);
+            function onMove(ev) {
+              const dy = ev.clientY - startY;
+              if (isStacked) {
+                const nextPx = Math.max(44, Math.min(140, Math.round(startMobPx + dy / 5)));
+                state.layout.p0CalRowPxMobile = nextPx;
+                applyLayoutSizes();
+              } else {
+                if (!rect.height) return;
+                const deltaPct = (-dy / rect.height) * 100;
+                const nextPct = Math.max(10, Math.min(58, startPct + deltaPct));
+                state.layout.p1VipBottomPct = Number(nextPct.toFixed(2));
+                applyLayoutSizes();
+              }
+            }
+            function onUp() {
+              splitter.classList.remove('dragging');
+              document.body.classList.remove('is-resizing');
+              splitter.removeEventListener('pointermove', onMove);
+              splitter.removeEventListener('pointerup', onUp);
+              splitter.removeEventListener('pointercancel', onUp);
+              saveState();
+            }
+            splitter.addEventListener('pointermove', onMove);
+            splitter.addEventListener('pointerup', onUp);
+            splitter.addEventListener('pointercancel', onUp);
+          });
+        })();
       }
 
       /* ==================== 3페이지: 날짜/시간 자동 인식 파서 ==================== */
@@ -8772,6 +8872,76 @@
         modal.classList.remove('hidden');
       }
 
+      function openP0LedgerDayModal(iso) {
+        const modal = document.getElementById('p0LedgerDayModal');
+        const titleEl = document.getElementById('p0LedgerModalDateTitle');
+        const subEl = document.getElementById('p0LedgerModalDateSub');
+        const sumEl = document.getElementById('p0LedgerModalSummary');
+        const bodyEl = document.getElementById('p0LedgerModalBody');
+        if (!modal || !bodyEl) return;
+        const targetIso = iso || getP0().selectedDate || TODAY_STR;
+        modal.dataset.iso = targetIso;
+
+        const entries = ((getP4 && getP4().entries) || []).filter(en => en && en.date === targetIso);
+        let incSum = 0;
+        let expSum = 0;
+        entries.forEach(en => {
+          const amt = Number(en.amount || 0);
+          if (en.type === 'income') incSum += amt;
+          else expSum += amt;
+        });
+        const net = incSum - expSum;
+
+        if (titleEl) titleEl.textContent = `💰 ${formatKoreanDateLabel(targetIso)}`;
+        if (subEl) subEl.textContent = `당일 수입·지출 총 ${entries.length}건`;
+        if (sumEl) {
+          sumEl.innerHTML = `
+            <div class="p-2 rounded-xl bg-[#e1ebe0]/80 border border-[#b7ccb5]">
+              <div class="text-[10px] font-bold text-[#4a634a]">수입</div>
+              <div class="text-xs font-extrabold text-[#2f452f] tabular-nums">+${incSum.toLocaleString()}원</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#f6e1da]/80 border border-[#e2b8aa]">
+              <div class="text-[10px] font-bold text-[#8f3d26]">지출</div>
+              <div class="text-xs font-extrabold text-[#8f3d26] tabular-nums">-${expSum.toLocaleString()}원</div>
+            </div>
+            <div class="p-2 rounded-xl ${net < 0 ? 'bg-[#f6e1da]/60 border-[#e2b8aa]' : 'bg-[#eae0ca] border-[#d5c8ae]'} border">
+              <div class="text-[10px] font-bold text-[#5c4f42]">합계</div>
+              <div class="text-xs font-extrabold ${net < 0 ? 'text-[#8f3d26]' : 'text-[#2d251e]'} tabular-nums">${net > 0 ? '+' : ''}${net.toLocaleString()}원</div>
+            </div>
+          `;
+        }
+
+        bodyEl.innerHTML = '';
+        if (entries.length === 0) {
+          bodyEl.innerHTML = `<div class="py-10 text-center text-xs text-[#8c7b69]">이 날짜에 등록된 수입·지출 내역이 없습니다.<br/>아래 버튼으로 가계부에서 바로 추가할 수 있습니다.</div>`;
+        } else {
+          const sorted = [...entries].sort((a, b) => (a.type === b.type ? 0 : (a.type === 'income' ? -1 : 1)));
+          sorted.forEach(en => {
+            const isInc = en.type === 'income';
+            const amt = Number(en.amount || 0);
+            const card = document.createElement('div');
+            card.className = 'p-3 rounded-xl bg-[#fffdf8] border border-[#dcd0b8] flex items-start justify-between gap-2.5 shadow-sm';
+            const repLbl = en.repeat === 'monthly' ? '매월' : (en.repeat === 'weekly' ? '매주' : (en.repeat === 'yearly' ? '매년' : ''));
+            card.innerHTML = `
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isInc ? 'bg-[#e1ebe0] text-[#2f452f] border border-[#b7ccb5]' : 'bg-[#f6e1da] text-[#8f3d26] border border-[#e2b8aa]'}">${isInc ? '수입' : '지출'}</span>
+                  <span class="font-bold text-[#2d251e] text-xs">${escapeHtml(en.category || '기타')}</span>
+                  ${en.method ? `<span class="px-1.5 py-0.5 rounded-full bg-[#efe6d3] text-[#5c4f42] text-[10px] font-semibold">${escapeHtml(en.method)}</span>` : ''}
+                  ${repLbl ? `<span class="px-1.5 py-0.5 rounded-full bg-[#e5eef5] text-[#223a52] text-[10px] font-semibold">🔁 ${repLbl}</span>` : ''}
+                </div>
+                ${en.memo ? `<div class="text-[11.5px] text-[#5c4f42] break-words">${escapeHtml(en.memo)}</div>` : ''}
+              </div>
+              <div class="text-sm font-extrabold tabular-nums shrink-0 ${isInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'}">
+                ${isInc ? '+' : '-'}${amt.toLocaleString()}원
+              </div>
+            `;
+            bodyEl.appendChild(card);
+          });
+        }
+        modal.classList.remove('hidden');
+      }
+
       function renderP0Calendar() {
         const p0 = getP0();
         const y = state.activeYear || new Date().getFullYear();
@@ -8798,17 +8968,18 @@
 
         const hideChk = document.getElementById('chkP0HideDone');
         if (hideChk) hideChk.checked = Boolean(p0.hideDone);
-        const ledgerChk = document.getElementById('chkP0ShowLedger');
-        if (ledgerChk) ledgerChk.checked = Boolean(p0.showLedger);
+        const isLedgerMode = (p0.sourceFilter === 'ledger');
 
         const ledgerByDate = {};
-        if (p0.showLedger) {
+        if (isLedgerMode) {
           ((getP4 && getP4().entries) || []).forEach(entry => {
             if (!entry || !entry.date) return;
-            if (!ledgerByDate[entry.date]) ledgerByDate[entry.date] = { inc: 0, exp: 0 };
+            if (!ledgerByDate[entry.date]) ledgerByDate[entry.date] = { inc: 0, exp: 0, count: 0, items: [] };
             const amt = Number(entry.amount || 0);
             if (entry.type === 'income') ledgerByDate[entry.date].inc += amt;
             else ledgerByDate[entry.date].exp += amt;
+            ledgerByDate[entry.date].count += 1;
+            ledgerByDate[entry.date].items.push(entry);
           });
         }
         let periodLedgerInc = 0;
@@ -8816,13 +8987,19 @@
 
         document.querySelectorAll('.p0-src-btn').forEach(btn => {
           const on = btn.dataset.p0Source === (p0.sourceFilter || 'all');
-          btn.className = on
-            ? 'p0-src-btn px-2 py-0.5 rounded-lg bg-[#2d251e] text-[#faf5e9] font-bold'
-            : 'p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#5c4f42] font-semibold';
+          if (btn.dataset.p0Source === 'ledger') {
+            btn.className = on
+              ? 'p0-src-btn px-2 py-0.5 rounded-lg bg-[#5c765c] text-[#fffaf2] font-bold'
+              : 'p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#2f452f] font-semibold';
+          } else {
+            btn.className = on
+              ? 'p0-src-btn px-2 py-0.5 rounded-lg bg-[#2d251e] text-[#faf5e9] font-bold'
+              : 'p0-src-btn px-2 py-0.5 rounded-lg bg-[#eae0ca] text-[#5c4f42] font-semibold';
+          }
         });
 
-        // 전체 이벤트 필터링
-        const filtered = collectAllCalendarEvents().filter(ev => {
+        // 전체 이벤트 필터링 (가계부 모드일 때는 가계부 전용 달력으로 전환)
+        const filtered = isLedgerMode ? [] : collectAllCalendarEvents().filter(ev => {
           if (p0.hideDone && ev.done) return false;
           if (p0.sourceFilter === 'p12' && ev.origin !== 'p12') return false;
           if (p0.sourceFilter === 'p3' && ev.origin !== 'p3') return false;
@@ -8900,6 +9077,9 @@
             saveState();
             renderP0Calendar();
             renderP1VipBottom();
+            if (isLedgerMode) {
+              openP0LedgerDayModal(iso);
+            }
           });
 
           const numColor = !isCurMonth
@@ -8924,7 +9104,7 @@
             <span class="flex items-center gap-0.5 text-[9px] font-semibold text-[#8c7b69]">
               ${hasBday ? '<span title="팀원 생일">🎂</span>' : ''}
               ${hasVac ? '<span title="팀원 휴가">🏖️</span>' : ''}
-              ${dayEvs.length > 0 ? `<span>${dayEvs.length}</span>` : ''}
+              ${isLedgerMode ? (ledgerByDate[iso] && ledgerByDate[iso].count > 0 ? `<span class="text-[#2f452f]">${ledgerByDate[iso].count}건</span>` : '') : (dayEvs.length > 0 ? `<span>${dayEvs.length}</span>` : '')}
             </span>
           `;
           cell.appendChild(top);
@@ -8968,7 +9148,7 @@
           }
           cell.appendChild(evWrap);
 
-          if (p0.showLedger) {
+          if (isLedgerMode) {
             const ld = ledgerByDate[iso];
             if (ld) {
               if (isWeekMode || isCurMonth) {
@@ -9001,7 +9181,7 @@
         // 0P 하단 가계부 합계 바 갱신
         const ldBar = document.getElementById('p0LedgerSummaryBar');
         if (ldBar) {
-          if (p0.showLedger) {
+          if (isLedgerMode) {
             ldBar.classList.remove('hidden');
             const pLbl = document.getElementById('p0LedgerPeriodLabel');
             const iEl = document.getElementById('p0LedgerIncTotal');
@@ -9031,21 +9211,39 @@
 
         const listEl = document.getElementById('p0DayEventsList');
         listEl.innerHTML = '';
-        if (p0.showLedger && ledgerByDate[selIso] && (ledgerByDate[selIso].inc > 0 || ledgerByDate[selIso].exp > 0)) {
+        if (isLedgerMode) {
           const dLd = ledgerByDate[selIso];
-          const dNet = dLd.inc - dLd.exp;
-          const ldCard = document.createElement('div');
-          ldCard.className = 'mb-2 px-2.5 py-1.5 rounded-xl bg-[#f7f0e0] border border-[#d8c8ab] flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-bold';
-          ldCard.innerHTML = `
-            <span class="text-[#5c4f42]">💰 당일 가계부</span>
-            <span class="flex items-center gap-2">
-              ${dLd.inc > 0 ? `<span class="text-[#2f452f]">+${dLd.inc.toLocaleString()}</span>` : ''}
-              ${dLd.exp > 0 ? `<span class="text-[#8f3d26]">-${dLd.exp.toLocaleString()}</span>` : ''}
-              <span class="px-1.5 py-0.2 rounded bg-[#eae0ca] text-[#2d251e]">계 ${dNet > 0 ? '+' : ''}${dNet.toLocaleString()}</span>
-            </span>`;
-          listEl.appendChild(ldCard);
-        }
-        if (selEvents.length === 0) {
+          document.getElementById('p0SelectedDateCount').textContent = `${dLd ? dLd.count : 0}건`;
+          if (dLd && dLd.items && dLd.items.length > 0) {
+            const dNet = dLd.inc - dLd.exp;
+            const ldCard = document.createElement('div');
+            ldCard.className = 'mb-2 px-2.5 py-2 rounded-xl bg-[#f7f0e0] border border-[#d8c8ab] flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-bold cursor-pointer hover:bg-[#efe6d3]';
+            ldCard.innerHTML = `
+              <span class="text-[#5c4f42]">💰 당일 가계부</span>
+              <span class="flex items-center gap-2">
+                ${dLd.inc > 0 ? `<span class="text-[#2f452f]">+${dLd.inc.toLocaleString()}</span>` : ''}
+                ${dLd.exp > 0 ? `<span class="text-[#8f3d26]">-${dLd.exp.toLocaleString()}</span>` : ''}
+                <span class="px-1.5 py-0.2 rounded bg-[#eae0ca] text-[#2d251e]">계 ${dNet > 0 ? '+' : ''}${dNet.toLocaleString()}</span>
+              </span>`;
+            ldCard.addEventListener('click', () => openP0LedgerDayModal(selIso));
+            listEl.appendChild(ldCard);
+            dLd.items.forEach(en => {
+              const isInc = en.type === 'income';
+              const row = document.createElement('div');
+              row.className = 'p-2 rounded-xl bg-[#fffdf8] border border-[#dcd0b8] flex items-center justify-between gap-2 text-xs cursor-pointer hover:bg-[#faf3e2]';
+              row.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-[#2d251e] truncate">${escapeHtml(en.category || '기타')}${en.memo ? ' · ' + escapeHtml(en.memo) : ''}</div>
+                  ${en.method ? `<div class="text-[10px] text-[#7a6b5c]">${escapeHtml(en.method)}</div>` : ''}
+                </div>
+                <span class="font-extrabold tabular-nums shrink-0 ${isInc ? 'text-[#2f452f]' : 'text-[#8f3d26]'}">${isInc ? '+' : '-'}${Number(en.amount || 0).toLocaleString()}원</span>`;
+              row.addEventListener('click', () => openP0LedgerDayModal(selIso));
+              listEl.appendChild(row);
+            });
+          } else {
+            listEl.innerHTML = `<div class="py-10 text-center text-xs text-[#9b8d7d]">선택한 날짜에 가계부 내역이 없습니다.<br/>날짜를 누르면 상세 팝업이 열립니다.</div>`;
+          }
+        } else if (selEvents.length === 0) {
           listEl.innerHTML = `<div class="py-10 text-center text-xs text-[#9b8d7d]">선택한 날짜에 해당하는 일정이 없습니다.<br/>위 입력창에서 바로 추가해 보세요.</div>`;
         } else {
           selEvents.forEach(ev => {
@@ -13282,11 +13480,38 @@
         saveState();
         renderP0Calendar();
       });
-      document.getElementById('chkP0ShowLedger').addEventListener('change', (e) => {
-        getP0().showLedger = e.target.checked;
-        saveState();
-        renderP0Calendar();
-      });
+      (function bindP0LedgerModalEvents() {
+        const modal = document.getElementById('p0LedgerDayModal');
+        if (!modal) return;
+        const closeFn = () => modal.classList.add('hidden');
+        document.getElementById('btnCloseP0LedgerModal')?.addEventListener('click', closeFn);
+        document.getElementById('btnP0LedgerCloseBottom')?.addEventListener('click', closeFn);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeFn(); });
+        document.getElementById('btnP0LedgerPrevDay')?.addEventListener('click', () => {
+          const cur = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
+          const next = addDaysStr(cur, -1);
+          getP0().selectedDate = next;
+          saveState();
+          renderP0Calendar();
+          openP0LedgerDayModal(next);
+        });
+        document.getElementById('btnP0LedgerNextDay')?.addEventListener('click', () => {
+          const cur = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
+          const next = addDaysStr(cur, 1);
+          getP0().selectedDate = next;
+          saveState();
+          renderP0Calendar();
+          openP0LedgerDayModal(next);
+        });
+        document.getElementById('btnP0LedgerGoPage4')?.addEventListener('click', () => {
+          const cur = modal.dataset.iso || getP0().selectedDate || TODAY_STR;
+          closeFn();
+          setPage(4);
+          const p4DateEl = document.getElementById('p4Date');
+          if (p4DateEl) p4DateEl.value = cur;
+          showToast(`${cur} 가계부 입력 화면으로 이동했습니다`);
+        });
+      })();
 
       document.getElementById('p0QuickAddForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -14210,7 +14435,7 @@
         if (pinOv && !pinOv.classList.contains('hidden')) return;
         [
           'beigeTimePickerModal', 'beigeDatePickerModal', 'vipQuickModal', 'quickAddSheet', 'p3ListManagerModal',
-          'zoomPickerPopover', 'p0DayZoomModal', 'callRecordModal', 'teamShareModal', 'resetPinModal', 'recurrenceActionModal', 'p3NameModal', 'p3PopoutModal',
+          'zoomPickerPopover', 'p0LedgerDayModal', 'p0DayZoomModal', 'callRecordModal', 'teamShareModal', 'resetPinModal', 'recurrenceActionModal', 'p3NameModal', 'p3PopoutModal',
           'ocrModal', 'vaultModal', 'aiSecurityModal', 'fontSettingsModal',
           'weeklyReviewModal', 'syncConflictModal', 'newsFeedModal', 'p5ImportConfirmModal'
         ].forEach(id => {
