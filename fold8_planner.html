@@ -877,10 +877,12 @@
     }
 
     /* ==================== 다연령대 접근성 확대/축소 (100%~250% 레이아웃 자동 재배치) ==================== */
-    html[data-zoom="125"] { zoom: 1.25; }
-    html[data-zoom="150"] { zoom: 1.5; }
-    html[data-zoom="200"] { zoom: 2; }
-    html[data-zoom="250"] { zoom: 2.5; }
+    /* Android WebView 분할화면에서 CSS zoom이 position:fixed 좌표·터치 영역을 어긋나게 하는 문제 방지:
+       루트 zoom 대신 font-size 기반으로 확대해 버튼 아이콘과 실제 터치 영역을 1:1로 유지 */
+    html[data-zoom="125"] { font-size: 112.5%; }
+    html[data-zoom="150"] { font-size: 125%; }
+    html[data-zoom="200"] { font-size: 145%; }
+    html[data-zoom="250"] { font-size: 165%; }
 
     @supports not (zoom: 2) {
       html[data-zoom="125"] { font-size: 125%; }
@@ -2354,6 +2356,34 @@
                 <div id="p6TodayEventList" class="space-y-1.5 text-xs"></div>
               </div>
 
+              <!-- 1-2) 완주군 오늘의 주요일정 (시간별 타임라인) -->
+              <div id="p6WanjuCard" class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <h3 class="serif-title text-sm font-bold text-[#2d251e] truncate">🏛️ 완주군 오늘의 주요일정</h3>
+                    <span id="p6WanjuDateBadge" class="px-2 py-0.5 rounded-full bg-[#efe6d3] text-[#5c4f42] text-[10px] font-bold shrink-0">2026-12-21</span>
+                    <span id="p6WanjuCountBadge" class="px-1.5 py-0.5 rounded-full bg-[#e1ebe0] text-[#2f452f] text-[10px] font-bold shrink-0">0건</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <a id="p6WanjuSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2 py-0.5 rounded-lg bg-[#faf5e9] hover:bg-[#efe6d3] border border-[#d5c8ae] text-[10px] font-bold text-[#3b6978]">원문 ↗</a>
+                    <button id="btnP6WanjuPasteToggle" type="button" class="px-2 py-0.5 rounded-lg bg-[#efe6d3] hover:bg-[#e4d7bd] border border-[#d5c8ae] text-[10px] font-bold text-[#4a3e33]">+ 원문 붙여넣기</button>
+                  </div>
+                </div>
+                <div id="p6WanjuPasteBox" class="hidden p-2.5 rounded-xl bg-[#faf5e9] border border-[#d5c8ae] space-y-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <input id="p6WanjuInputDate" type="date" class="px-2.5 py-1 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] text-[#2d251e]" />
+                    <input id="p6WanjuInputUrl" type="url" placeholder="원문 링크 (선택, https://...)" class="px-2.5 py-1 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] text-[#2d251e]" />
+                  </div>
+                  <textarea id="p6WanjuRawInput" rows="3" placeholder="예: 오전 9시 30분 전진엘리베이터 이웃돕기 성금 전달식(군수실), 오전 10시 업무협약식(군수실)..." class="w-full px-2.5 py-1.5 rounded-lg bg-[#fffdf8] border border-[#d5c8ae] text-[11px] text-[#2d251e] resize-none"></textarea>
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button id="btnP6WanjuPasteCancel" type="button" class="px-2.5 py-1 rounded-lg bg-[#efe6d3] text-[#5c4f42] text-[10.5px] font-bold">닫기</button>
+                    <button id="btnP6WanjuParseApply" type="button" class="px-2.5 py-1 rounded-lg bg-[#3b6978] hover:bg-[#2f5460] text-[#fffaf2] text-[10.5px] font-bold">시간별로 자동 정리</button>
+                  </div>
+                </div>
+                <div id="p6WanjuTimeline" class="space-y-1.5 text-xs"></div>
+              </div>
+
+
               <!-- 2) 오늘 할 일 현황 + 미완료 체크박스 -->
               <div class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -2385,8 +2415,17 @@
               </div>
             </div>
 
-            <!-- 우측 열: 가계부 고정비용·고정수입 + 항목별 초성/태그 월·연 검색 -->
-            <div class="space-y-3.5">
+            <!-- 우측 열: 가계부 통계 폴더형 접기/펼치기 (고정비용·고정수입 + 항목별 초성/태그 월·연 검색) -->
+            <div id="p6LedgerFolder" class="min-w-0">
+              <button id="btnP6LedgerFolderToggle" type="button" aria-expanded="false" aria-controls="p6LedgerFolderBody" class="group w-full text-left flex items-end">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-t-2xl bg-[#efe3cb] group-hover:bg-[#e7d6b6] border-t border-x border-[#cbbda2] shadow-sm text-xs sm:text-sm font-bold text-[#2d251e] transition">
+                  <span id="p6LedgerFolderIcon">📁</span>
+                  <span class="serif-title">가계부 통계 폴더</span>
+                  <span id="p6LedgerFolderState" class="ml-1 px-1.5 py-0.5 rounded-full bg-[#fffdf8]/85 text-[10px] font-bold text-[#6c5e50]">펼치기 ▸</span>
+                </span>
+                <span class="flex-1 border-b border-[#cbbda2] text-right pb-1.5 pr-1 text-[10.5px] font-semibold text-[#7a6b5c] truncate">고정수입·고정비용 · 검색</span>
+              </button>
+              <div id="p6LedgerFolderBody" class="hidden p-3 rounded-b-2xl rounded-tr-2xl bg-[#f4ebda]/85 border-x border-b border-[#cbbda2] shadow-sm space-y-3.5">
               <!-- 3) 고정수입 · 고정비용 -->
               <div class="p-3.5 rounded-2xl bg-[#fffdf8] border border-[#dcd0b8] shadow-sm space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -2412,6 +2451,7 @@
                 <div id="p6SearchKpiGrid" class="grid grid-cols-3 gap-2 text-center"></div>
                 <div id="p6SearchMonthlyBars" class="space-y-1"></div>
                 <div id="p6SearchResultList" class="space-y-1.5 max-h-64 overflow-y-auto note-scroll text-xs"></div>
+              </div>
               </div>
             </div>
           </div>
@@ -3124,22 +3164,22 @@
   <div id="syncConflictModal" class="hidden fixed inset-0 z-[65] bg-[#2d251e]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-[#faf5e9] border-2 border-[#c6b699] shadow-2xl p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between">
-        <h3 class="serif-title text-sm font-bold text-[#2d251e]">⚠️ 기기 간 동기화 충돌 감지</h3>
+        <h3 class="serif-title text-sm font-bold text-[#2d251e]">⚠️ 저장된 내용이 서로 달라요</h3>
         <button id="btnSyncConflictCloseX" type="button" class="px-2 py-0.5 rounded-lg bg-[#e6dac3] text-xs font-bold text-[#4a3e33]">✕</button>
       </div>
       <p id="syncConflictDesc" class="text-[#5c4f42] leading-relaxed">
-        양쪽 기기에서 동시에 수정된 항목이 있습니다. 어떻게 처리할까요?
+        같은 항목의 내용이 저장본과 조금 달라요. 아래에서 어느 쪽을 남길지 골라주세요.
       </p>
       <div id="syncConflictList" class="hidden max-h-32 overflow-y-auto note-scroll p-2 rounded-xl bg-[#fffdf8] border border-[#dcd0b8] space-y-1 text-[11px]"></div>
       <div class="flex flex-col gap-1.5 pt-1">
         <button id="btnSyncConflictPull" type="button" class="w-full py-2 rounded-xl bg-[#5c765c] hover:bg-[#4c634c] text-[#fffaf2] font-bold">
-          ☁ 다른 기기 최신본 불러오기 (권장)
+          ☁ 클라우드 저장본으로 맞추기 (권장)
         </button>
         <button id="btnSyncConflictForcePush" type="button" class="w-full py-2 rounded-xl bg-[#b85d43] hover:bg-[#a34e36] text-[#fffaf2] font-bold">
-          ⬆ 내 데이터로 강제 덮어쓰기
+          📱 지금 화면 내용으로 저장하기
         </button>
         <button id="btnSyncConflictCancel" type="button" class="w-full py-1.5 rounded-xl bg-[#efe6d3] text-[#5c4f42] font-semibold">
-          취소
+          나중에 보기
         </button>
       </div>
     </div>
@@ -3437,7 +3477,7 @@
         <div class="p-3 rounded-xl bg-[#fffdf8] border border-[#dcd0b8] space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-[#2d251e]">1) 통화 녹음 파일 또는 통화 텍스트</div>
-            <span id="callAiBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#efe6d3] text-[#6c5e50]">오프라인 분석</span>
+            <span id="callAiBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e1ebe0] text-[#2f452f]">⚡ 로컬 즉시 정리</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnPickCallAudio" type="button" class="px-3 py-2 rounded-xl bg-[#b85d43] hover:bg-[#a34e36] text-[#fffaf2] font-bold inline-flex items-center gap-1.5">
@@ -3460,11 +3500,19 @@
             <label class="block text-[10px] font-bold text-[#7a6b5c] mb-1">또는 갤럭시 통화 텍스트 변환 내용 붙여넣기</label>
             <textarea id="callTranscriptInput" rows="3" placeholder="예: 내일 오전 10시 30분 본청 회의실에서 예산 협의하고, 금요일까지 수정안 제출하기로 함." class="w-full px-2.5 py-2 rounded-lg bg-[#faf5e9] border border-[#d5c8ae] text-xs text-[#2d251e] resize-none"></textarea>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] text-[#8c7b69]">💡 음성 파일 직접 분석은 [설정] Gemini API 키 등록 시 작동 (텍스트 분석은 키 없이도 즉시 작동)</span>
-            <button id="btnAnalyzeCallRecord" type="button" class="px-3.5 py-2 rounded-xl bg-[#2d251e] hover:bg-[#1f1914] text-[#fffaf2] font-bold shrink-0">
-              정리 · 일정 추출
-            </button>
+          <div class="p-2.5 rounded-xl bg-[#f4ebda] border border-[#d8c8ab] flex flex-col gap-1.5">
+            <label class="inline-flex items-start gap-2 cursor-pointer select-none">
+              <input id="chkCallUseGeminiAi" type="checkbox" class="mt-0.5 accent-[#3b6978]" />
+              <span class="text-[11px] font-bold text-[#2d251e]">
+                🔒 Gemini AI 정밀 요약 사용 <span class="font-normal text-[#6c5e50]">(체크 시에만 개인정보 자동 가림·암호화 후 전송)</span>
+              </span>
+            </label>
+            <div class="flex items-center justify-between gap-2">
+              <span id="callModeHintText" class="text-[10px] text-[#5c765c] font-semibold">⚡ 기본값: 휴대폰 안에서만 빠르게 로컬 텍스트 정리 · 요약</span>
+              <button id="btnAnalyzeCallRecord" type="button" class="px-3.5 py-2 rounded-xl bg-[#2d251e] hover:bg-[#1f1914] text-[#fffaf2] font-bold shrink-0">
+                정리 · 일정 추출
+              </button>
+            </div>
           </div>
           <div id="callAnalyzeStatusBanner" class="hidden p-2.5 rounded-xl text-[11px] font-medium leading-snug"></div>
         </div>
@@ -3986,12 +4034,12 @@
           if (!Array.isArray(parsed.p5.vacations)) parsed.p5.vacations = [];
           if (!Array.isArray(parsed.p5.vipSchedules)) parsed.p5.vipSchedules = [];
           if (!Array.isArray(parsed.vault)) parsed.vault = [];
-          if (!parsed.security) parsed.security = { geminiApiKey: '', geminiEnabled: false, geminiOcrEnabled: true, geminiCallEnabled: true, maskPii: true, publicPcMode: false };
+          if (!parsed.security) parsed.security = { geminiApiKey: '', geminiEnabled: false, geminiOcrEnabled: true, geminiCallEnabled: false, maskPii: true, publicPcMode: false };
           if (typeof parsed.security.geminiEnabled === 'undefined') {
             parsed.security.geminiEnabled = Boolean((parsed.security.geminiApiKey || '').trim());
           }
           if (typeof parsed.security.geminiOcrEnabled === 'undefined') parsed.security.geminiOcrEnabled = true;
-          if (typeof parsed.security.geminiCallEnabled === 'undefined') parsed.security.geminiCallEnabled = true;
+          if (typeof parsed.security.geminiCallEnabled === 'undefined') parsed.security.geminiCallEnabled = false;
           if (typeof parsed.security.notionToken === 'undefined') parsed.security.notionToken = '';
           if (typeof parsed.security.notionDbId === 'undefined') parsed.security.notionDbId = '';
           if (typeof parsed.security.notionEnabled === 'undefined') parsed.security.notionEnabled = false;
@@ -4319,9 +4367,14 @@
         if (!q) return true;
         const target = String(targetText || '').toLowerCase();
         if (target.includes(q)) return true;
-        const targetCho = getChosung(target).replace(/\s+/g, '');
-        const queryCho = getChosung(q).replace(/\s+/g, '');
-        return queryCho.length > 0 && targetCho.includes(queryCho);
+        const qNoSpace = q.replace(/\s+/g, '');
+        const targetNoSpace = target.replace(/\s+/g, '');
+        if (qNoSpace && targetNoSpace.includes(qNoSpace)) return true;
+        if (isChosungOnly(q)) {
+          const targetCho = getChosung(targetNoSpace);
+          return qNoSpace.length > 0 && targetCho.includes(qNoSpace);
+        }
+        return false;
       }
 
       function getNextRepeatDate(dateStr, repeatType) {
@@ -5556,8 +5609,7 @@
           }
           return;
         }
-        const zoomPct = Number(document.documentElement.getAttribute('data-zoom') || 100);
-        const effectiveW = window.innerWidth / (zoomPct / 100);
+        const effectiveW = window.innerWidth;
         const stacked = effectiveW <= 860;
         document.documentElement.classList.toggle('ui-stacked', stacked);
         const p1Left = document.getElementById('p1LeftPane');
@@ -9953,6 +10005,234 @@
         return 0;
       }
 
+
+      /* ==================== 완주군 오늘의 주요일정 파싱 · 병합 · 시간별 렌더 ==================== */
+      const DEFAULT_WANJU_SCHEDULES = [
+        {
+          date: '2026-12-21',
+          sourceUrl: 'https://mobile.newsis.com/view/NISX20261220_0003916476',
+          items: [
+            { time: '09:30', title: '전진엘리베이터 이웃돕기 성금 전달식', location: '군수실' },
+            { time: '10:00', title: '집배원이 전달하는 그냥드림사업 업무협약식', location: '군수실' },
+            { time: '10:30', title: '소양면 현안사업 주민소통간담회', location: '소양면 행정복지센터' },
+            { time: '14:00', title: '올해 하반기 완주군 먹거리위원회', location: '중회의실' },
+            { time: '15:00', title: '교육발전특구 시범사업 성과공유회', location: '우석대 W-SKY 23' }
+          ]
+        }
+      ];
+
+      function safeHttpUrl(url) {
+        const s = String(url || '').trim();
+        if (!s) return '';
+        if (/^https?:\/\//i.test(s)) return s;
+        return '';
+      }
+
+      function normalizeTimeHHMM(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (s === '정오') return '12:00';
+        if (s === '자정') return '00:00';
+        const hm = s.match(/^(\d{1,2}):(\d{2})$/);
+        if (hm) {
+          const hh = Number(hm[1]), mm = Number(hm[2]);
+          if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) return pad2(hh) + ':' + pad2(mm);
+          return '';
+        }
+        const ko = s.match(/^(오전|오후|낮)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분?)?$/);
+        if (!ko) return '';
+        const mer = ko[1] || '';
+        let hh = Number(ko[2]);
+        const mm = ko[3] ? Number(ko[3]) : 0;
+        if (mm < 0 || mm > 59 || hh < 0 || hh > 23) return '';
+        if (mer === '오전') {
+          if (hh === 12) hh = 0;
+        } else if (mer === '오후' || mer === '낮') {
+          if (hh >= 1 && hh <= 11) hh += 12;
+        }
+        if (hh > 23) return '';
+        return pad2(hh) + ':' + pad2(mm);
+      }
+
+      function parseWanjuScheduleText(rawText, fallbackDate) {
+        const text = String(rawText || '')
+          .replace(/\r\n?/g, '\n')
+          .replace(/[▲•·▪■◇◆▶▷]/g, '\n')
+          .trim();
+        const date = String(fallbackDate || TODAY_STR).trim();
+        if (!text) return [];
+        const timeRe = /(오전|오후|낮)\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?|정오|자정|\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g;
+        const matches = [];
+        let m;
+        while ((m = timeRe.exec(text)) !== null) {
+          matches.push({ start: m.index, end: m.index + m[0].length, token: m[0] });
+        }
+        const seen = new Set();
+        const out = [];
+        for (let i = 0; i < matches.length; i++) {
+          const cur = matches[i];
+          const nextStart = (i + 1 < matches.length) ? matches[i + 1].start : text.length;
+          const time = normalizeTimeHHMM(cur.token);
+          if (!time) continue;
+          let seg = text.slice(cur.end, nextStart)
+            .replace(/^\s*[:\-–—|~·,]\s*/, '')
+            .replace(/[\s,;./]+$/, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!seg) continue;
+          let location = '';
+          const locMatch = seg.match(/\(([^()]{1,40})\)\s*$/);
+          if (locMatch) {
+            location = locMatch[1].trim();
+            seg = seg.slice(0, locMatch.index).trim();
+          }
+          const title = seg.replace(/[\s,;./]+$/, '').trim();
+          if (!title) continue;
+          const dedupeKey = date + '|' + time + '|' + title.replace(/\s+/g, '').toLowerCase();
+          if (seen.has(dedupeKey)) continue;
+          seen.add(dedupeKey);
+          out.push({ time, title, location });
+        }
+        out.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || a.title.localeCompare(b.title));
+        return out;
+      }
+
+      function normalizeWanjuSchedules(raw) {
+        const arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+        const byDate = new Map();
+        arr.forEach(entry => {
+          if (!entry || typeof entry !== 'object') return;
+          const date = /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '').trim())
+            ? String(entry.date).trim()
+            : TODAY_STR;
+          const sourceUrl = safeHttpUrl(entry.sourceUrl || entry.url || '');
+          const itemsRaw = Array.isArray(entry.items)
+            ? entry.items
+            : (entry.rawText ? parseWanjuScheduleText(entry.rawText, date) : []);
+          const existing = byDate.get(date) || { date, sourceUrl: '', items: [], _seen: new Set() };
+          if (sourceUrl) existing.sourceUrl = sourceUrl;
+          itemsRaw.forEach(it => {
+            if (!it || typeof it !== 'object') return;
+            const time = normalizeTimeHHMM(it.time || '');
+            const title = String(it.title || '').replace(/\s+/g, ' ').trim();
+            const location = String(it.location || '').replace(/\s+/g, ' ').trim();
+            if (!time || !title) return;
+            const dk = date + '|' + time + '|' + title.replace(/\s+/g, '').toLowerCase();
+            if (existing._seen.has(dk)) return;
+            existing._seen.add(dk);
+            existing.items.push({ time, title, location });
+          });
+          byDate.set(date, existing);
+        });
+        return Array.from(byDate.values())
+          .map(e => ({
+            date: e.date,
+            sourceUrl: e.sourceUrl,
+            items: e.items.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || a.title.localeCompare(b.title))
+          }))
+          .sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function mergeWanjuSchedules(existing, incoming) {
+        const a = Array.isArray(existing) ? existing : (existing && typeof existing === 'object' ? [existing] : []);
+        const b = Array.isArray(incoming) ? incoming : (incoming && typeof incoming === 'object' ? [incoming] : []);
+        return normalizeWanjuSchedules([...a, ...b]);
+      }
+
+      window.parseWanjuScheduleText = parseWanjuScheduleText;
+      window.mergeWanjuSchedules = mergeWanjuSchedules;
+      window.ingestWanjuScheduleText = function(rawText, dateStr, sourceUrl) {
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '').trim()) ? String(dateStr).trim() : TODAY_STR;
+        const items = parseWanjuScheduleText(rawText, d);
+        if (!items.length) return { ok: false, count: 0 };
+        state.wanjuSchedules = mergeWanjuSchedules(state.wanjuSchedules, [{ date: d, sourceUrl: safeHttpUrl(sourceUrl), items }]);
+        saveState();
+        renderP6WanjuSchedules();
+        return { ok: true, count: items.length, date: d, items };
+      };
+      window.ingestWanjuScheduleData = function(payload) {
+        state.wanjuSchedules = mergeWanjuSchedules(state.wanjuSchedules, payload);
+        saveState();
+        renderP6WanjuSchedules();
+        return { ok: true, totalDays: state.wanjuSchedules.length };
+      };
+
+      function renderP6WanjuSchedules() {
+        const listEl = document.getElementById('p6WanjuTimeline');
+        const dateEl = document.getElementById('p6WanjuDateBadge');
+        const cntEl = document.getElementById('p6WanjuCountBadge');
+        const linkEl = document.getElementById('p6WanjuSourceLink');
+        if (!listEl) return;
+
+        if (!Array.isArray(state.wanjuSchedules) && typeof DEFAULT_WANJU_SCHEDULES !== 'undefined') state.wanjuSchedules = DEFAULT_WANJU_SCHEDULES.slice();
+        const all = normalizeWanjuSchedules(state.wanjuSchedules);
+        // 오늘 날짜가 있으면 오늘, 없으면 가장 최신 날짜 일정 표시
+        let target = all.find(e => e.date === TODAY_STR) || all[0] || null;
+        if (!target) {
+          target = { date: TODAY_STR, sourceUrl: '', items: [] };
+        }
+        if (dateEl) dateEl.textContent = target.date;
+        if (cntEl) cntEl.textContent = `${target.items.length}건`;
+        if (linkEl) {
+          const safe = safeHttpUrl(target.sourceUrl);
+          if (safe) {
+            linkEl.href = safe;
+            linkEl.classList.remove('hidden');
+          } else {
+            linkEl.href = '#';
+            linkEl.classList.add('hidden');
+          }
+        }
+        listEl.innerHTML = '';
+        if (target.items.length === 0) {
+          listEl.innerHTML = '<div class="py-4 text-center text-[#9b8d7d]">오늘 등록된 완주군 주요일정이 없습니다</div>';
+          return;
+        }
+        target.items.forEach((it, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-stretch gap-2.5';
+          const isLast = idx === target.items.length - 1;
+          row.innerHTML = `
+            <div class="flex flex-col items-center shrink-0 w-12">
+              <span class="px-1.5 py-0.5 rounded-md bg-[#efe6d3] text-[#4a3e33] font-bold text-[10.5px] tabular-nums">${escapeHtml(it.time)}</span>
+              ${isLast ? '' : '<span class="w-px flex-1 bg-[#d8c8ab] my-0.5"></span>'}
+            </div>
+            <div class="flex-1 min-w-0 mb-1 px-2.5 py-1.5 rounded-xl bg-[#faf5e9] border border-[#e2d7c0] flex flex-wrap items-center justify-between gap-1.5">
+              <span class="font-semibold text-[#2d251e] leading-snug">${escapeHtml(it.title)}</span>
+              ${it.location ? `<span class="px-1.5 py-0.5 rounded-md bg-[#e8dec7] text-[#5c4f42] text-[10px] font-bold shrink-0">${escapeHtml(it.location)}</span>` : ''}
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('btnP6WanjuPasteToggle')?.addEventListener('click', () => {
+        const box = document.getElementById('p6WanjuPasteBox');
+        if (!box) return;
+        const willOpen = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !willOpen);
+        if (willOpen) {
+          const dInp = document.getElementById('p6WanjuInputDate');
+          if (dInp && !dInp.value) dInp.value = TODAY_STR;
+        }
+      });
+      document.getElementById('btnP6WanjuPasteCancel')?.addEventListener('click', () => {
+        document.getElementById('p6WanjuPasteBox')?.classList.add('hidden');
+      });
+      document.getElementById('btnP6WanjuParseApply')?.addEventListener('click', () => {
+        const raw = document.getElementById('p6WanjuRawInput')?.value || '';
+        const d = document.getElementById('p6WanjuInputDate')?.value || TODAY_STR;
+        const u = document.getElementById('p6WanjuInputUrl')?.value || '';
+        const res = window.ingestWanjuScheduleText(raw, d, u);
+        if (!res.ok) {
+          showToast('시간(예: 오전 9시 30분)이 포함된 일정 문장을 붙여넣어 주세요');
+          return;
+        }
+        document.getElementById('p6WanjuRawInput').value = '';
+        document.getElementById('p6WanjuPasteBox')?.classList.add('hidden');
+        showToast(`완주군 주요일정 ${res.count}건을 시간별로 정리했습니다`);
+      });
+
       function renderP6Stats() {
         const y = state.activeYear || new Date().getFullYear();
         const m = state.activeMonth || (new Date().getMonth() + 1);
@@ -9963,6 +10243,7 @@
         if (badge) badge.textContent = formatKoreanDateLabel(TODAY_STR);
         const pLbl = document.getElementById('p6PeriodLabel');
         if (pLbl) pLbl.textContent = `${y}년 ${m}월`;
+        if (typeof renderP6WanjuSchedules === 'function') renderP6WanjuSchedules();
 
         // 1) 오늘 일정
         const todayEvs = collectAllCalendarEvents()
@@ -10394,6 +10675,26 @@
           renderP6LedgerSearch((getP4 && getP4().entries) || [], y, m, `${y}-${pad2(m)}`, `${y}-`);
         }, 120);
       });
+      function setP6LedgerFolderOpen(isOpen, persist) {
+        const body = document.getElementById('p6LedgerFolderBody');
+        const btn = document.getElementById('btnP6LedgerFolderToggle');
+        const ico = document.getElementById('p6LedgerFolderIcon');
+        const st = document.getElementById('p6LedgerFolderState');
+        if (!body || !btn) return;
+        const open = !!isOpen;
+        body.classList.toggle('hidden', !open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (ico) ico.textContent = open ? '📂' : '📁';
+        if (st) st.textContent = open ? '접기 ▾' : '펼치기 ▸';
+        if (persist) safeStorageSet('beige_planner_p6_ledger_open', open ? '1' : '0');
+      }
+      document.getElementById('btnP6LedgerFolderToggle')?.addEventListener('click', () => {
+        const body = document.getElementById('p6LedgerFolderBody');
+        const currentlyOpen = body ? !body.classList.contains('hidden') : false;
+        setP6LedgerFolderOpen(!currentlyOpen, true);
+      });
+      setP6LedgerFolderOpen(safeStorageGet('beige_planner_p6_ledger_open') === '1', false);
+
       document.getElementById('btnP6LedgerSearchClear')?.addEventListener('click', () => {
         __p6LedgerQuery = '';
         const inp = document.getElementById('p6LedgerSearchInput');
@@ -12632,12 +12933,21 @@
       function openSyncConflictModal(serverLabel, conflicts) {
         const desc = document.getElementById('syncConflictDesc');
         const listEl = document.getElementById('syncConflictList');
-        const arr = Array.isArray(conflicts) ? conflicts : [];
+        const rawArr = Array.isArray(conflicts) ? conflicts : [];
+        const seen = new Set();
+        const arr = [];
+        rawArr.forEach(c => {
+          if (!c) return;
+          const key = c.id ? String(c.id) : (String(c.collection || '') + '|' + String(c.title || ''));
+          if (seen.has(key)) return;
+          seen.add(key);
+          arr.push(c);
+        });
         desc.textContent = arr.length
-          ? `나머지 항목은 자동 병합 가능하며, 양쪽 기기에서 동시에 수정된 ${arr.length}건만 확인이 필요합니다 (${serverLabel || '최신'}).`
+          ? `클라우드 저장본(${serverLabel || '최신'})과 지금 화면의 내용 중 ${arr.length}건이 달라요. 어느 쪽으로 맞출지 골라주세요. (혼자 쓰셔도 저장 타이밍이 겹치면 가끔 보일 수 있어요)`
           : (serverLabel
-            ? `다른 기기에서 ${serverLabel}에 저장한 더 최신 데이터가 있습니다. 어떻게 처리할까요?`
-            : '다른 기기에서 더 최신 데이터가 저장되어 덮어쓰기를 중단했습니다.');
+            ? `클라우드에 더 최근에 저장된 내용(${serverLabel})이 있어요. 어느 쪽으로 맞출까요?`
+            : '클라우드에 더 최근에 저장된 내용이 있어요. 어느 쪽으로 맞출까요?');
         if (listEl) {
           if (arr.length) {
             listEl.classList.remove('hidden');
@@ -12702,6 +13012,7 @@
           ...remoteData,
           layout: { ...(baseDef.layout || {}), ...(remoteData.layout && typeof remoteData.layout === 'object' ? remoteData.layout : {}) },
           processedCallUris: mergedProcessedCalls,
+          wanjuSchedules: (typeof mergeWanjuSchedules === 'function') ? mergeWanjuSchedules(state.wanjuSchedules || DEFAULT_WANJU_SCHEDULES, remoteData.wanjuSchedules || []) : (Array.isArray(remoteData.wanjuSchedules) ? remoteData.wanjuSchedules : []),
           p0: { ...baseDef.p0, ...(remoteData.p0 && typeof remoteData.p0 === 'object' ? remoteData.p0 : {}) },
           p3: { ...baseDef.p3, ...(remoteData.p3 && typeof remoteData.p3 === 'object' ? remoteData.p3 : {}) },
           p4: { ...baseDef.p4, ...(remoteData.p4 && typeof remoteData.p4 === 'object' ? remoteData.p4 : {}) },
@@ -15580,14 +15891,21 @@
         }
 
         async function analyzeCallWithGemini(audioFile, rawText, caller, baseDate) {
-          if (!isGeminiFeatureActive('call')) return null;
           const sec = state.security || {};
           const key = (sec.geminiApiKey || '').trim();
-          if (!key) return null;
-          const pii = (rawText && sec.maskPii !== false) ? maskPiiForAi(rawText) : { masked: rawText, map: {} };
+          const useChk = document.getElementById('chkCallUseGeminiAi');
+          const optedIn = useChk ? Boolean(useChk.checked) : isGeminiFeatureActive('call');
+          if (!optedIn || !key || sec.geminiEnabled === false) return null;
+          const pii = rawText ? maskPiiForAi(rawText) : { masked: '', map: {} };
+          if (caller && caller.trim()) {
+            const cToken = '[CALLER_1]';
+            pii.map[cToken] = caller.trim();
+            if (pii.masked) pii.masked = pii.masked.split(caller.trim()).join(cToken);
+          }
+          const safeCallerLabel = (caller && caller.trim()) ? '[CALLER_1]' : '미상';
           const parts = [];
           const promptText = [
-            `기준 통화 날짜는 ${baseDate || TODAY_STR}이며 상대방은 "${caller || '미상'}"이다.`,
+            `기준 통화 날짜는 ${baseDate || TODAY_STR}이며 상대방은 "${safeCallerLabel}"이다.`,
             '통화 녹음(또는 통화 내용 텍스트)을 듣고 분석해 JSON만 반환하라.',
             'JSON 형식: {"caller":"상대방 이름/직함", "summary":"3줄 이내 핵심 요약(문자열)", "qaLog":[{"time":"00:15 또는 14:20", "question":"내가 물어본 내용", "speaker":"답변자 이름/직함", "answer":"답변 내용"}], "items":[{"title":"간결한 일정/할일 제목", "dueDate":"YYYY-MM-DD 또는 빈문자열", "dueTime":"HH:MM 또는 빈문자열"}]}',
             '감사 대비를 위해 qaLog에는 내가 무엇을 물어봤고 몇 시 몇 분(또는 녹음 경과 시간)에 누가 어떻게 답변했는지 빠짐없이 정리하라.',
@@ -15770,7 +16088,31 @@
             renderExtractedRows();
           });
         }
-        if (analyzeBtn) {
+        const chkCallUseGeminiAi = document.getElementById('chkCallUseGeminiAi');
+        const callModeHintText = document.getElementById('callModeHintText');
+        function syncCallGeminiOptInUi() {
+          const on = Boolean(chkCallUseGeminiAi && chkCallUseGeminiAi.checked);
+          if (aiBadge) {
+            aiBadge.textContent = on ? '🔒 개인정보 가림 + Gemini' : '⚡ 로컬 즉시 정리';
+            aiBadge.className = on
+              ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#dde9ed] text-[#284b57]'
+              : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e1ebe0] text-[#2f452f]';
+          }
+          if (callModeHintText) {
+            callModeHintText.textContent = on
+              ? '🔒 체크됨: 이름·전화번호·민감정보를 가린 뒤 Gemini API로 정밀 요약'
+              : '⚡ 기본값: 휴대폰 안에서만 빠르게 로컬 텍스트 정리 · 요약';
+            callModeHintText.className = on
+              ? 'text-[10px] text-[#3b6978] font-semibold'
+              : 'text-[10px] text-[#5c765c] font-semibold';
+          }
+        }
+        if (chkCallUseGeminiAi) {
+          chkCallUseGeminiAi.checked = false;
+          chkCallUseGeminiAi.addEventListener('change', syncCallGeminiOptInUi);
+          syncCallGeminiOptInUi();
+        }
+                if (analyzeBtn) {
           analyzeBtn.addEventListener('click', async () => {
             const rawText = (textEl && textEl.value || '').trim();
             const caller = (callerEl && callerEl.value || '').trim();
@@ -15780,16 +16122,23 @@
               showToast('갤럭시 녹음 파일을 선택하거나 통화 내용을 붙여넣어 주세요');
               return;
             }
-            const callAiActive = isGeminiFeatureActive('call');
-            if (hasAudio && !rawText && !callAiActive) {
+            const useGeminiChk = document.getElementById('chkCallUseGeminiAi');
+            const userOptedGemini = Boolean(useGeminiChk && useGeminiChk.checked);
+            const hasGeminiKey = Boolean((state.security && state.security.geminiApiKey || '').trim());
+            const callAiActive = userOptedGemini && hasGeminiKey && (state.security && state.security.geminiEnabled !== false);
+            if (userOptedGemini && !hasGeminiKey) {
               const guideBanner = document.getElementById('callGeminiGuideBanner');
               if (guideBanner) guideBanner.classList.remove('hidden');
-              showToast('Gemini 통화 AI 연동이 꺼져 있거나 API 키가 없습니다. [설정 > AI·외부연동]에서 켜거나 텍스트를 붙여넣어 주세요');
+              showToast('Gemini API 키가 아직 등록되지 않았습니다. 먼저 로컬로 정리합니다.');
+            }
+            if (hasAudio && !rawText && !callAiActive) {
+              setCallStatusBanner('⚡ 기본 로컬 모드입니다. 통화 텍스트가 있으면 0.1초 만에 휴대폰에서 정리됩니다. 음성 파일 직접 변환이 필요할 때만 위 [Gemini AI 정밀 요약 사용]을 체크해 주세요.', 'ok');
+              showToast('음성 파일 직접 변환은 [Gemini AI 정밀 요약 사용] 체크 시 실행됩니다');
               return;
             }
             analyzeBtn.disabled = true;
             const prevTxt = analyzeBtn.textContent;
-            analyzeBtn.textContent = '분석 중...';
+            analyzeBtn.textContent = callAiActive ? '암호화·AI 요약 중...' : '로컬 정리 중...';
             try {
               let res = null;
               if (callAiActive) {
@@ -15797,10 +16146,10 @@
               }
               if (res) {
                 if (res.caller && callerEl && !callerEl.value.trim()) callerEl.value = res.caller;
-                if (resultMode) resultMode.textContent = 'Gemini AI 정리 완료';
+                if (resultMode) resultMode.textContent = '🔒 개인정보 가림 + Gemini AI 정리 완료';
               } else {
                 res = analyzeCallTextOffline(rawText, caller, baseDate);
-                if (resultMode) resultMode.textContent = '로컬 텍스트 자동 추출 완료';
+                if (resultMode) resultMode.textContent = '⚡ 로컬 즉시 요약 완료 (외부 전송 없음)';
               }
               if (summaryBox) summaryBox.value = res.summary || '';
               if (auditLogBox) auditLogBox.value = res.auditLog || '';
